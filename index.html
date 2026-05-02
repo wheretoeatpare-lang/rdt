@@ -3,435 +3,186 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Threadit – The Front Page of the Internet</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Threadit</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #dae0e6;
-    --surface: #ffffff;
-    --surface2: #f6f7f8;
-    --border: #edeff1;
-    --text: #1c1c1c;
-    --text-muted: #878a8c;
-    --accent: #ff4500;
-    --accent2: #0079d3;
-    --upvote: #ff4500;
-    --downvote: #7193ff;
-    --vote-bg: #f8f9fa;
-    --nav-h: 48px;
-    --radius: 4px;
-    --shadow: 0 1px 3px rgba(0,0,0,0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'IBM Plex Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  /* NAV */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    height: var(--nav-h);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center;
-    padding: 0 20px; gap: 12px;
-  }
-  .logo {
-    display: flex; align-items: center; gap: 8px;
-    font-weight: 700; font-size: 18px; color: var(--accent);
-    text-decoration: none; white-space: nowrap;
-  }
-  .logo-icon {
-    width: 32px; height: 32px; background: var(--accent);
-    border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  }
-  .logo-icon svg { fill: #fff; width: 20px; height: 20px; }
-  .nav-community {
-    display: flex; align-items: center; gap: 6px;
-    background: none; border: 1px solid transparent;
-    border-radius: var(--radius); padding: 4px 10px; cursor: pointer;
-    font-size: 14px; color: var(--text); font-family: inherit;
-    transition: border-color 0.15s;
-  }
-  .nav-community:hover { border-color: var(--border); background: var(--surface2); }
-  .search-bar {
-    flex: 1; max-width: 690px;
-    display: flex; align-items: center;
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 20px; padding: 0 16px; gap: 8px;
-    transition: all 0.15s;
-  }
-  .search-bar:focus-within {
-    background: var(--surface); border-color: var(--accent2);
-    box-shadow: 0 0 0 1px var(--accent2);
-  }
-  .search-bar input {
-    flex: 1; border: none; background: none;
-    font-size: 14px; color: var(--text); outline: none;
-    padding: 8px 0; font-family: inherit;
-  }
-  .search-bar input::placeholder { color: var(--text-muted); }
-  .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  .btn {
-    padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 700;
-    cursor: pointer; border: none; transition: opacity 0.15s; font-family: inherit;
-  }
-  .btn-outline {
-    background: none; border: 1.5px solid var(--accent2); color: var(--accent2);
-  }
-  .btn-outline:hover { background: rgba(0,121,211,0.06); }
-  .btn-fill { background: var(--accent2); color: #fff; }
-  .btn-fill:hover { opacity: 0.9; }
-
-  /* LAYOUT */
-  .layout {
-    max-width: 1200px; margin: 0 auto;
-    display: flex; gap: 24px;
-    padding: 20px 24px;
-  }
-  .feed { flex: 1; min-width: 0; }
-
-  /* SORT BAR */
-  .sort-bar {
-    background: var(--surface); border-radius: var(--radius);
-    border: 1px solid var(--border);
-    padding: 10px 12px; display: flex; align-items: center; gap: 4px;
-    margin-bottom: 10px;
-  }
-  .sort-btn {
-    display: flex; align-items: center; gap: 5px;
-    padding: 8px 12px; border-radius: var(--radius); font-size: 14px; font-weight: 700;
-    color: var(--text-muted); background: none; border: none;
-    cursor: pointer; transition: all 0.12s; font-family: inherit;
-  }
-  .sort-btn:hover, .sort-btn.active {
-    background: var(--surface2); color: var(--accent);
-  }
-  .sort-btn.active svg { fill: var(--accent); }
-  .sort-btn svg { width: 16px; height: 16px; fill: var(--text-muted); }
-
-  /* POST CARD */
-  .post-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); margin-bottom: 10px;
-    display: flex; cursor: pointer;
-    transition: border-color 0.12s;
-  }
-  .post-card:hover { border-color: #818384; }
-
-  .vote-col {
-    width: 40px; min-width: 40px; background: var(--surface2);
-    border-radius: var(--radius) 0 0 var(--radius);
-    display: flex; flex-direction: column; align-items: center;
-    padding: 8px 4px; gap: 2px;
-  }
-  .vote-btn {
-    width: 24px; height: 24px; border-radius: var(--radius);
-    border: none; background: none; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.12s;
-  }
-  .vote-btn:hover svg { fill: var(--upvote); }
-  .vote-btn.down:hover svg { fill: var(--downvote); }
-  .vote-btn svg { width: 18px; height: 18px; fill: var(--text-muted); }
-  .vote-btn.voted-up svg { fill: var(--upvote); }
-  .vote-btn.voted-down svg { fill: var(--downvote); }
-  .vote-count {
-    font-size: 12px; font-weight: 700; color: var(--text);
-    line-height: 1; padding: 2px 0; min-width: 24px; text-align: center;
-  }
-  .vote-count.up { color: var(--upvote); }
-  .vote-count.down { color: var(--downvote); }
-
-  .post-body { flex: 1; padding: 8px 8px 8px 8px; min-width: 0; }
-  .post-meta {
-    font-size: 12px; color: var(--text-muted);
-    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-  .post-meta .sub { font-weight: 700; color: var(--text); }
-  .post-meta .sub:hover { text-decoration: underline; }
-  .post-title {
-    font-size: 18px; font-weight: 500; color: var(--text);
-    margin-bottom: 4px; line-height: 1.3;
-  }
-  .post-flair {
-    display: inline-block; padding: 2px 8px; border-radius: 12px;
-    font-size: 11px; font-weight: 700; margin-bottom: 6px;
-  }
-  .post-image {
-    width: 100%; max-height: 512px; object-fit: cover;
-    border-radius: 2px; margin-bottom: 8px; display: block;
-  }
-  .post-text-preview {
-    font-size: 14px; color: var(--text); opacity: 0.8;
-    margin-bottom: 8px; display: -webkit-box;
-    -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .post-link-preview {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 8px 12px; margin-bottom: 8px;
-    font-size: 12px; color: var(--accent2);
-    display: flex; align-items: center; gap: 6px;
-    background: var(--surface2);
-  }
-  .post-actions {
-    display: flex; gap: 4px; flex-wrap: wrap;
-  }
-  .action-btn {
-    display: flex; align-items: center; gap: 5px;
-    padding: 6px 8px; border-radius: var(--radius); font-size: 12px; font-weight: 700;
-    color: var(--text-muted); background: none; border: none;
-    cursor: pointer; transition: all 0.12s; font-family: inherit;
-    white-space: nowrap;
-  }
-  .action-btn:hover { background: var(--surface2); color: var(--text); }
-  .action-btn svg { width: 16px; height: 16px; fill: currentColor; }
-
-  /* THUMBNAIL on right for link posts */
-  .post-thumbnail {
-    width: 96px; min-width: 96px; height: 72px;
-    object-fit: cover; border-radius: 2px;
-    margin: 8px 8px 8px 0; align-self: center;
-  }
-
-  /* SIDEBAR */
-  .sidebar { width: 312px; min-width: 312px; }
-  .widget {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
-  }
-  .widget-header {
-    padding: 10px 12px; font-weight: 700; font-size: 14px;
-  }
-  .widget-header.orange {
-    background: var(--accent); color: #fff;
-  }
-  .widget-body { padding: 12px; }
-  .widget-body p { font-size: 14px; margin-bottom: 10px; }
-  .community-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 6px 0; font-size: 14px; font-weight: 500;
-    cursor: pointer;
-  }
-  .community-item:hover { color: var(--accent2); }
-  .community-avatar {
-    width: 32px; height: 32px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 13px; flex-shrink: 0;
-  }
-  .community-rank { color: var(--text-muted); font-size: 12px; width: 20px; }
-  .community-details { flex: 1; }
-  .community-name { font-size: 14px; font-weight: 700; }
-  .community-members { font-size: 12px; color: var(--text-muted); }
-  .join-btn {
-    padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
-    background: var(--accent2); color: #fff; border: none; cursor: pointer;
-    font-family: inherit;
-  }
-  .join-btn.joined {
-    background: none; border: 1.5px solid var(--accent2); color: var(--accent2);
-  }
-  .create-post-btn {
-    width: 100%; padding: 8px; border-radius: var(--radius);
-    background: var(--accent); color: #fff; border: none;
-    font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
-    margin-top: 8px; transition: opacity 0.15s;
-  }
-  .create-post-btn:hover { opacity: 0.9; }
-  .footer-links {
-    font-size: 12px; color: var(--text-muted);
-    display: flex; flex-wrap: wrap; gap: 4px; padding: 12px;
-  }
-  .footer-links a { color: var(--text-muted); text-decoration: none; }
-  .footer-links a:hover { text-decoration: underline; }
-
-  /* Awards pill */
-  .award { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; }
-
-  /* MODAL OVERLAY */
-  .modal-overlay {
-    display: none; position: fixed; inset: 0; z-index: 200;
-    background: rgba(0,0,0,0.6); justify-content: center; align-items: flex-start;
-    padding-top: 60px;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--surface); border-radius: 8px; width: 540px;
-    max-width: 95vw; max-height: 80vh; overflow-y: auto;
-  }
-  .modal-header {
-    padding: 16px; border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center;
-    font-weight: 700; font-size: 18px;
-  }
-  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
-  .modal-body { padding: 16px; }
-  .form-field { margin-bottom: 14px; }
-  .form-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); text-transform: uppercase; }
-  .form-field input, .form-field textarea, .form-field select {
-    width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 8px 12px; font-size: 14px; font-family: inherit;
-    background: var(--surface); color: var(--text); outline: none;
-    transition: border-color 0.15s;
-  }
-  .form-field input:focus, .form-field textarea:focus { border-color: var(--accent2); }
-  .form-field textarea { min-height: 100px; resize: vertical; }
-  .char-count { text-align: right; font-size: 11px; color: var(--text-muted); }
-  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-  .tab-btn {
-    padding: 10px 16px; font-size: 14px; font-weight: 700;
-    border: none; background: none; cursor: pointer; font-family: inherit;
-    color: var(--text-muted); border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-  }
-  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-  /* Search modal */
-  .search-results { margin-top: 12px; }
-  .search-result-item {
-    padding: 8px 0; border-bottom: 1px solid var(--border);
-    cursor: pointer; display: flex; align-items: center; gap: 10px;
-  }
-  .search-result-item:hover { background: var(--surface2); margin: 0 -16px; padding: 8px 16px; }
-
-  @media (max-width: 960px) {
-    .sidebar { display: none; }
-  }
-  @media (max-width: 640px) {
-    .layout { padding: 10px 0; gap: 0; }
-    .post-title { font-size: 15px; }
-    .nav-community { display: none; }
-  }
+:root{--bg:#dae0e6;--surface:#fff;--surface2:#f6f7f8;--border:#edeff1;--text:#1c1c1c;--muted:#878a8c;--accent:#ff4500;--blue:#0079d3;--upvote:#ff4500;--downvote:#7193ff;--radius:4px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--accent);text-decoration:none;cursor:pointer}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{fill:#fff;width:20px;height:20px}
+.search-wrap{flex:1;max-width:690px;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:0 14px;gap:8px;transition:.15s}
+.search-wrap:focus-within{background:#fff;border-color:var(--blue)}
+.search-wrap input{flex:1;border:none;background:none;font-size:14px;color:var(--text);outline:none;padding:8px 0;font-family:inherit}
+.search-wrap input::placeholder{color:var(--muted)}
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn{padding:6px 16px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.btn-out{background:none;border:1.5px solid var(--blue);color:var(--blue)}.btn-out:hover{background:rgba(0,121,211,.06)}
+.btn-fill{background:var(--blue);color:#fff}.btn-fill:hover{opacity:.9}
+.page{display:none}.page.active{display:block}
+.layout{max-width:1200px;margin:0 auto;display:flex;gap:24px;padding:20px 24px}
+.feed{flex:1;min-width:0}
+.sidebar{width:312px;min-width:312px}
+.sort-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;display:flex;gap:4px;margin-bottom:10px}
+.sort-btn{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:var(--radius);font-size:14px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;transition:.12s}
+.sort-btn:hover,.sort-btn.active{background:var(--surface2);color:var(--accent)}
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;display:flex;cursor:pointer;transition:border-color .12s}
+.post-card:hover{border-color:#818384}
+.vote-col{width:40px;min-width:40px;background:var(--surface2);border-radius:var(--radius) 0 0 var(--radius);display:flex;flex-direction:column;align-items:center;padding:8px 4px;gap:2px}
+.vote-btn{width:24px;height:24px;border-radius:var(--radius);border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vote-btn svg{width:18px;height:18px;fill:var(--muted);transition:.1s}
+.vote-btn:hover svg,.vote-btn.uv-on svg{fill:var(--upvote)}
+.vote-btn.dv:hover svg,.vote-btn.dv-on svg{fill:var(--downvote)}
+.vote-count{font-size:12px;font-weight:700;color:var(--text);text-align:center;min-width:24px}
+.vote-count.up{color:var(--upvote)}.vote-count.dn{color:var(--downvote)}
+.post-body{flex:1;padding:8px;min-width:0}
+.post-meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.sub-name{font-weight:700}
+.post-title{font-size:18px;font-weight:500;margin-bottom:6px;line-height:1.3}
+.post-preview{font-size:14px;opacity:.8;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-img{width:100%;max-height:400px;object-fit:cover;border-radius:2px;margin-bottom:8px;display:block}
+.post-actions{display:flex;gap:4px;flex-wrap:wrap}
+.act-btn{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:var(--radius);font-size:12px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
+.act-btn:hover{background:var(--surface2);color:var(--text)}
+.post-thumb{width:96px;min-width:96px;height:72px;object-fit:cover;border-radius:2px;margin:8px 8px 8px 0;align-self:center}
+.flair{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;margin-bottom:6px}
+.widget{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.widget-head{padding:10px 12px;font-weight:700;font-size:14px}
+.widget-head.orange{background:var(--accent);color:#fff}
+.widget-body{padding:12px}
+.widget-body p{font-size:14px;margin-bottom:10px}
+.w-btn{display:block;width:100%;padding:8px;border-radius:var(--radius);background:var(--accent);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;transition:.15s;text-align:center}
+.w-btn:hover{opacity:.9}
+.w-btn-out{background:none;border:1.5px solid var(--blue);color:var(--blue)}.w-btn-out:hover{background:rgba(0,121,211,.06)}
+.comm-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.comm-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.comm-rank{color:var(--muted);font-size:12px;width:20px}
+.comm-name{font-size:14px;font-weight:700}
+.comm-mem{font-size:12px;color:var(--muted)}
+.join-btn{padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;background:var(--blue);color:#fff;border:none;cursor:pointer;font-family:inherit}
+.join-btn.j{background:none;border:1.5px solid var(--blue);color:var(--blue)}
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);justify-content:center;align-items:flex-start;padding-top:60px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:8px;width:540px;max-width:95vw;max-height:80vh;overflow-y:auto}
+.modal-head{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
+.modal-x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.modal-body{padding:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);text-transform:uppercase}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.field textarea{min-height:100px;resize:vertical}
+.char-ct{text-align:right;font-size:11px;color:var(--muted)}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:10px 16px;font-size:14px;font-weight:700;border:none;background:none;cursor:pointer;font-family:inherit;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.modal-btn{width:100%;padding:10px;border-radius:var(--radius);background:var(--blue);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px}
+.modal-btn:hover{opacity:.9}
+.detail-layout{max-width:1200px;margin:0 auto;display:flex;gap:24px;padding:20px 24px}
+.detail-main{flex:1;min-width:0}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px;font-family:inherit;color:var(--text)}
+.back-btn:hover{border-color:#818384}
+.detail-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.detail-title{font-size:22px;font-weight:600;margin:8px 0 12px}
+.detail-body{font-size:15px;line-height:1.7;margin-bottom:16px}
+.detail-img{width:100%;max-height:600px;object-fit:contain;border-radius:2px;margin-bottom:16px}
+.detail-actions{display:flex;gap:4px;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap;align-items:center}
+.comments-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.comment-box{margin-bottom:16px}
+.comment-box textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:14px;font-family:inherit;resize:vertical;min-height:80px;outline:none}
+.comment-box textarea:focus{border-color:var(--blue)}
+.comment-submit{padding:6px 16px;border-radius:20px;background:var(--blue);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.comment-submit:hover{opacity:.9}
+.comment{padding:12px 0;border-top:1px solid var(--border);display:flex;gap:10px}
+.comment-av{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--muted)}
+.comment-user{font-size:12px;font-weight:700;margin-bottom:4px}
+.comment-user span{color:var(--muted);font-weight:400}
+.comment-text{font-size:14px;line-height:1.6;margin-bottom:6px}
+.comment-acts{display:flex;gap:8px}
+.c-act{font-size:12px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;padding:2px 4px;border-radius:var(--radius)}
+.c-act:hover{background:var(--surface2);color:var(--text)}
+.footer-links{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px;padding:12px}
+.footer-links a{color:var(--muted);text-decoration:none}.footer-links a:hover{text-decoration:underline}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:999;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty h3{font-size:18px;margin-bottom:8px;color:var(--text)}
+@media(max-width:960px){.sidebar,.detail-sidebar{display:none}}
+@media(max-width:640px){.layout,.detail-layout{padding:10px 0;gap:0}.post-title{font-size:15px}.detail-title{font-size:17px}}
 </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
 <nav>
-  <a class="logo" href="#">
-    <div class="logo-icon">
-      <svg viewBox="0 0 20 20"><path d="M12.5 1a2.5 2.5 0 0 1 .5 4.95V7l3 1.5a1.5 1.5 0 0 1 .79 1.32v.5a3 3 0 1 1-3.27 2.94L10 14l-3.02-1.24A3 3 0 1 1 3.21 10.32v-.5A1.5 1.5 0 0 1 4 8.5L7 7V5.95A2.5 2.5 0 0 1 7.5 1h5zm0 1.5h-5A1 1 0 1 0 7.5 4H12.5a1 1 0 0 0 0-2zM6 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
-    </div>
+  <div class="logo" onclick="showHome()">
+    <div class="logo-icon"><svg viewBox="0 0 20 20"><path d="M12.5 1a2.5 2.5 0 0 1 .5 4.95V7l3 1.5a1.5 1.5 0 0 1 .79 1.32v.5a3 3 0 1 1-3.27 2.94L10 14l-3.02-1.24A3 3 0 1 1 3.21 10.32v-.5A1.5 1.5 0 0 1 4 8.5L7 7V5.95A2.5 2.5 0 0 1 7.5 1h5zm0 1.5h-5A1 1 0 1 0 7.5 4H12.5a1 1 0 0 0 0-2zM6 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></div>
     threadit
-  </a>
-  <button class="nav-community" onclick="document.getElementById('communityDropdown').classList.toggle('open')">
-    Home ▾
-  </button>
-  <div class="search-bar">
+  </div>
+  <div class="search-wrap">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="#878a8c"><path d="M21 19l-5.2-5.2a7.5 7.5 0 1 0-1.4 1.4L19.6 20.4 21 19zM10.5 16A5.5 5.5 0 1 1 16 10.5 5.5 5.5 0 0 1 10.5 16z"/></svg>
-    <input type="text" placeholder="Search Threadit" id="searchInput" oninput="handleSearch(this.value)">
+    <input type="text" id="searchInput" placeholder="Search Threadit" oninput="doSearch(this.value)">
   </div>
-  <div class="nav-actions">
-    <button class="btn btn-outline" onclick="openModal('loginModal')">Log In</button>
-    <button class="btn btn-fill" onclick="openModal('signupModal')">Sign Up</button>
-  </div>
+  <div class="nav-right" id="navRight"></div>
 </nav>
 
-<!-- MAIN LAYOUT -->
-<div class="layout">
-
-  <!-- FEED -->
-  <main class="feed">
-    <!-- Sort Bar -->
-    <div class="sort-bar">
-      <button class="sort-btn active" onclick="setSort(this,'hot')">
-        <svg viewBox="0 0 24 24"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
-        Hot
-      </button>
-      <button class="sort-btn" onclick="setSort(this,'new')">
-        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-        New
-      </button>
-      <button class="sort-btn" onclick="setSort(this,'top')">
-        <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
-        Top
-      </button>
-      <button class="sort-btn" onclick="setSort(this,'rising')">
-        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-        Rising
-      </button>
-    </div>
-
-    <!-- Posts -->
-    <div id="postFeed"></div>
-  </main>
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <!-- Home Widget -->
-    <div class="widget">
-      <div class="widget-header orange">🏠 Home</div>
-      <div class="widget-body">
-        <p>Your personal Threadit frontpage. Come here to check in with your favorite communities.</p>
-        <button class="create-post-btn" onclick="openModal('createPostModal')">+ Create Post</button>
-        <button class="btn btn-outline" style="width:100%;margin-top:8px;border-radius:4px;" onclick="openModal('createCommunityModal')">Create Community</button>
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+  <div class="layout">
+    <main class="feed">
+      <div class="sort-bar">
+        <button class="sort-btn active" onclick="setSort(this,'hot')">🔥 Hot</button>
+        <button class="sort-btn" onclick="setSort(this,'new')">✨ New</button>
+        <button class="sort-btn" onclick="setSort(this,'top')">📈 Top</button>
+        <button class="sort-btn" onclick="setSort(this,'rising')">🚀 Rising</button>
       </div>
-    </div>
+      <div id="postFeed"></div>
+    </main>
+    <aside class="sidebar" id="homeSidebar"></aside>
+  </div>
+</div>
 
-    <!-- Top Communities -->
-    <div class="widget">
-      <div class="widget-header">🏆 Top Communities</div>
-      <div class="widget-body" id="topCommunities"></div>
-    </div>
-
-    <!-- Footer -->
-    <div class="widget">
-      <div class="footer-links">
-        <a href="#">Help</a> · <a href="#">About</a> · <a href="#">Careers</a> · <a href="#">Press</a> ·
-        <a href="#">Blog</a> · <a href="#">Rules</a> · <a href="#">Privacy</a> ·
-        <a href="#">User Agreement</a> · <a href="#">Mod Policy</a>
-        <p style="margin-top:8px;font-size:11px;">Threadit Inc © 2025. All rights reserved.</p>
+<!-- DETAIL PAGE -->
+<div class="page" id="detailPage">
+  <div class="detail-layout">
+    <main class="detail-main">
+      <button class="back-btn" onclick="showHome()">← Back to Feed</button>
+      <div id="detailContent"></div>
+      <div class="comments-card">
+        <h3 style="margin-bottom:14px;font-size:16px">Comments</h3>
+        <div class="comment-box">
+          <textarea id="commentInput" placeholder="What are your thoughts?"></textarea><br>
+          <button class="comment-submit" onclick="submitComment()">Comment</button>
+        </div>
+        <div id="commentsList"></div>
       </div>
-    </div>
-  </aside>
-
+    </main>
+    <aside class="sidebar detail-sidebar" id="detailSidebar"></aside>
+  </div>
 </div>
 
 <!-- CREATE POST MODAL -->
-<div class="modal-overlay" id="createPostModal">
+<div class="overlay" id="createPostModal">
   <div class="modal">
-    <div class="modal-header">
-      Create a Post
-      <button class="modal-close" onclick="closeModal('createPostModal')">✕</button>
-    </div>
+    <div class="modal-head">Create a Post <button class="modal-x" onclick="closeO('createPostModal')">✕</button></div>
     <div class="modal-body">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab(this,'postText')">📝 Text</button>
-        <button class="tab-btn" onclick="switchTab(this,'postImage')">🖼 Image</button>
-        <button class="tab-btn" onclick="switchTab(this,'postLink')">🔗 Link</button>
+        <button class="tab active" onclick="switchTab(this,'tabText')">📝 Text</button>
+        <button class="tab" onclick="switchTab(this,'tabImage')">🖼 Image</button>
+        <button class="tab" onclick="switchTab(this,'tabLink')">🔗 Link</button>
       </div>
-      <div class="form-field">
-        <label>Community</label>
-        <select id="postCommunity">
-          <option>r/programming</option><option>r/worldnews</option><option>r/science</option>
-          <option>r/gaming</option><option>r/technology</option><option>r/AskThreadit</option>
-        </select>
+      <div class="field"><label>Community</label><select id="pComm" style="cursor:pointer"></select></div>
+      <div class="field">
+        <label>Title *</label>
+        <input type="text" id="pTitle" maxlength="300" placeholder="Tell us what's on your mind" oninput="document.getElementById('pTitleCt').textContent=this.value.length+'/300'">
+        <div class="char-ct" id="pTitleCt">0/300</div>
       </div>
-      <div class="form-field">
-        <label>Title</label>
-        <input type="text" id="postTitle" maxlength="300" placeholder="Tell us what's on your mind" oninput="document.getElementById('titleCount').textContent=this.value.length+'/300'">
-        <div class="char-count" id="titleCount">0/300</div>
-      </div>
-      <div id="postTextArea" class="form-field">
-        <label>Text (optional)</label>
-        <textarea id="postBody" placeholder="What are your thoughts?"></textarea>
-      </div>
-      <div id="postImageArea" class="form-field" style="display:none">
-        <label>Image URL</label>
-        <input type="text" placeholder="https://...">
-      </div>
-      <div id="postLinkArea" class="form-field" style="display:none">
-        <label>URL</label>
-        <input type="text" placeholder="https://...">
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
-        <button class="btn btn-outline" onclick="closeModal('createPostModal')" style="border-radius:4px">Cancel</button>
+      <div id="tabText" class="field"><label>Text (optional)</label><textarea id="pText" placeholder="What are your thoughts?"></textarea></div>
+      <div id="tabImage" class="field" style="display:none"><label>Image URL</label><input type="text" id="pImage" placeholder="https://example.com/image.jpg"></div>
+      <div id="tabLink" class="field" style="display:none"><label>URL</label><input type="text" id="pLink" placeholder="https://..."></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-out" onclick="closeO('createPostModal')" style="border-radius:4px">Cancel</button>
         <button class="btn btn-fill" onclick="submitPost()" style="border-radius:4px">Post</button>
       </div>
     </div>
@@ -439,299 +190,392 @@
 </div>
 
 <!-- LOGIN MODAL -->
-<div class="modal-overlay" id="loginModal">
+<div class="overlay" id="loginModal">
   <div class="modal">
-    <div class="modal-header">
-      Log In
-      <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
-    </div>
+    <div class="modal-head">Log In <button class="modal-x" onclick="closeO('loginModal')">✕</button></div>
     <div class="modal-body">
-      <div class="form-field"><label>Username</label><input type="text" placeholder="Enter your username"></div>
-      <div class="form-field"><label>Password</label><input type="password" placeholder="Enter your password"></div>
-      <button class="btn btn-fill" style="width:100%;border-radius:4px">Log In</button>
-      <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--text-muted)">
-        New to Threadit? <a href="#" onclick="closeModal('loginModal');openModal('signupModal')" style="color:var(--accent2)">Sign Up</a>
-      </p>
+      <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="Your username"></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Your password"></div>
+      <button class="modal-btn" onclick="doLogin()">Log In</button>
+      <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted)">New? <a href="#" onclick="closeO('loginModal');openO('signupModal')" style="color:var(--blue)">Sign Up</a></p>
     </div>
   </div>
 </div>
 
 <!-- SIGNUP MODAL -->
-<div class="modal-overlay" id="signupModal">
+<div class="overlay" id="signupModal">
   <div class="modal">
-    <div class="modal-header">
-      Sign Up
-      <button class="modal-close" onclick="closeModal('signupModal')">✕</button>
-    </div>
+    <div class="modal-head">Sign Up <button class="modal-x" onclick="closeO('signupModal')">✕</button></div>
     <div class="modal-body">
-      <div class="form-field"><label>Email</label><input type="email" placeholder="Enter your email"></div>
-      <div class="form-field"><label>Username</label><input type="text" placeholder="Choose a username"></div>
-      <div class="form-field"><label>Password</label><input type="password" placeholder="Choose a password"></div>
-      <button class="btn btn-fill" style="width:100%;border-radius:4px">Sign Up</button>
-      <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--text-muted)">
-        Already on Threadit? <a href="#" onclick="closeModal('signupModal');openModal('loginModal')" style="color:var(--accent2)">Log In</a>
-      </p>
+      <div class="field"><label>Username *</label><input type="text" id="suUser" placeholder="Choose a username (3+ chars)"></div>
+      <div class="field"><label>Password *</label><input type="password" id="suPass" placeholder="Choose a password"></div>
+      <button class="modal-btn" onclick="doSignup()">Sign Up</button>
+      <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted)">Already here? <a href="#" onclick="closeO('signupModal');openO('loginModal')" style="color:var(--blue)">Log In</a></p>
     </div>
   </div>
 </div>
 
 <!-- CREATE COMMUNITY MODAL -->
-<div class="modal-overlay" id="createCommunityModal">
+<div class="overlay" id="createCommModal">
   <div class="modal">
-    <div class="modal-header">
-      Create a Community
-      <button class="modal-close" onclick="closeModal('createCommunityModal')">✕</button>
-    </div>
+    <div class="modal-head">Create Community <button class="modal-x" onclick="closeO('createCommModal')">✕</button></div>
     <div class="modal-body">
-      <div class="form-field"><label>Community Name</label><input type="text" placeholder="Name" maxlength="21" oninput="document.getElementById('commNameCount').textContent=this.value.length+'/21'"><div class="char-count" id="commNameCount">0/21</div></div>
-      <div class="form-field"><label>Description</label><textarea placeholder="Tell people what your community is about"></textarea></div>
-      <div class="form-field">
-        <label>Community Type</label>
-        <select><option>Public</option><option>Restricted</option><option>Private</option></select>
+      <div class="field">
+        <label>Name * (no spaces)</label>
+        <input type="text" id="ccName" maxlength="21" placeholder="community_name" oninput="document.getElementById('ccCt').textContent=this.value.length+'/21'">
+        <div class="char-ct" id="ccCt">0/21</div>
       </div>
-      <button class="btn btn-fill" style="width:100%;border-radius:4px" onclick="closeModal('createCommunityModal')">Create Community</button>
+      <div class="field"><label>Description</label><textarea id="ccDesc" placeholder="What is this community about?"></textarea></div>
+      <div class="field"><label>Type</label><select id="ccType" style="cursor:pointer"><option>Public</option><option>Restricted</option><option>Private</option></select></div>
+      <button class="modal-btn" onclick="createCommunity()">Create Community</button>
     </div>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-const POSTS = [
-  {
-    id:1, sub:'r/programming', subColor:'#ff6314',
-    user:'u/devguru42', time:'5 hours ago',
-    title:'I built a full-stack app in 24 hours using only open-source tools — here\'s what I learned',
-    type:'text',
-    text:'After months of procrastinating, I finally challenged myself to build something real. Here\'s a breakdown of the tech stack, pitfalls I ran into, and things that surprised me along the way.',
-    votes:24800, comments:842, awards:['🏆','💎'],
-    flair:'Project', flairColor:'#ff4500',
-  },
-  {
-    id:2, sub:'r/worldnews', subColor:'#0079d3',
-    user:'u/newsbot', time:'2 hours ago',
-    title:'Scientists announce breakthrough in room-temperature superconductivity — peer review underway',
-    type:'link', link:'https://science.org',
-    thumb:'https://picsum.photos/seed/super/200/150',
-    votes:67300, comments:3200, awards:['🥇','✨','🚀'],
-    flair:'Science', flairColor:'#1a73e8',
-  },
-  {
-    id:3, sub:'r/gaming', subColor:'#ff4500',
-    user:'u/pixel_knight', time:'1 hour ago',
-    title:'After 500 hours I finally beat the hardest boss in the game. No guides, no cheats.',
-    type:'image',
-    image:'https://picsum.photos/seed/game42/900/400',
-    votes:98200, comments:5610, awards:['🏅','🎮','🔥','✨'],
-    flair:'Achievement', flairColor:'#ff9800',
-  },
-  {
-    id:4, sub:'r/science', subColor:'#009688',
-    user:'u/prof_science', time:'8 hours ago',
-    title:'New study finds daily 10-minute mindfulness sessions significantly reduce cortisol levels in adults with high-stress jobs',
-    type:'text',
-    text:'Researchers at a leading university followed 1,200 participants over 12 weeks. The results were statistically significant and replicated across multiple demographics.',
-    votes:45100, comments:1890, awards:['📚','🔬'],
-    flair:'Psychology', flairColor:'#4caf50',
-  },
-  {
-    id:5, sub:'r/technology', subColor:'#673ab7',
-    user:'u/techinsider', time:'3 hours ago',
-    title:'Major browser vendor announces end of support for third-party cookies — what this means for the web',
-    type:'link', link:'https://techcrunch.com',
-    thumb:'https://picsum.photos/seed/tech99/200/150',
-    votes:12400, comments:678, awards:['💡'],
-    flair:'Privacy', flairColor:'#673ab7',
-  },
-  {
-    id:6, sub:'r/AskThreadit', subColor:'#ff4500',
-    user:'u/curious_human', time:'30 minutes ago',
-    title:'What\'s a skill you learned during the pandemic that you still use every day?',
-    type:'text',
-    text:'Mine was bread baking. Started as a joke, now I make sourdough every weekend.',
-    votes:8920, comments:2340, awards:['❓','💬'],
-    flair:'Discussion', flairColor:'#e91e63',
-  },
+// ─── STORAGE ────────────────────────────────────────────────────
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+
+// ─── SEED DATA ──────────────────────────────────────────────────
+const SEED_COMMUNITIES=[
+  {id:'prog',name:'programming',color:'#ff6314',desc:'All things programming and software development.',members:5100000},
+  {id:'wnews',name:'worldnews',color:'#0079d3',desc:'Major news from around the world.',members:28300000},
+  {id:'gaming',name:'gaming',color:'#ff4500',desc:'Gaming news, reviews, screenshots, and more.',members:36800000},
+  {id:'science',name:'science',color:'#009688',desc:'Science, research, and discoveries.',members:30200000},
+  {id:'tech',name:'technology',color:'#673ab7',desc:'Advancements in technology and civilization.',members:14700000},
+  {id:'ask',name:'AskThreadit',color:'#e91e63',desc:'Ask and answer interesting questions.',members:9800000},
 ];
-
-const COMMUNITIES = [
-  { name:'r/programming', members:'5.1M', color:'#ff6314' },
-  { name:'r/worldnews',   members:'28.3M', color:'#0079d3' },
-  { name:'r/gaming',      members:'36.8M', color:'#ff4500' },
-  { name:'r/science',     members:'30.2M', color:'#009688' },
-  { name:'r/technology',  members:'14.7M', color:'#673ab7' },
+const SEED_POSTS=[
+  {id:'p1',subId:'prog',user:'devguru42',time:Date.now()-18000000,title:'I built a full-stack app in 24 hours using only open-source tools — here\'s what I learned',type:'text',body:'After months of procrastinating I finally challenged myself. Stack: SQLite + Express + vanilla JS. Key takeaway: keep it boring. Boring tech ships.',votes:24800,flair:'Project',flairColor:'#ff4500'},
+  {id:'p2',subId:'wnews',user:'newsbot',time:Date.now()-7200000,title:'Scientists announce breakthrough in room-temperature superconductivity — peer review underway',type:'link',link:'https://science.org',thumb:'https://picsum.photos/seed/super/200/150',votes:67300,flair:'Science',flairColor:'#1a73e8'},
+  {id:'p3',subId:'gaming',user:'pixel_knight',time:Date.now()-3600000,title:'After 500 hours I finally beat the hardest boss in the game. No guides, no cheats.',type:'image',image:'https://picsum.photos/seed/game42/900/400',votes:98200,flair:'Achievement',flairColor:'#ff9800'},
+  {id:'p4',subId:'science',user:'prof_science',time:Date.now()-28800000,title:'New study: daily 10-minute mindfulness sessions significantly reduce cortisol levels in high-stress workers',type:'text',body:'Researchers followed 1,200 participants over 12 weeks. Results were replicated across demographics (p<0.001).',votes:45100,flair:'Psychology',flairColor:'#4caf50'},
+  {id:'p5',subId:'tech',user:'techinsider',time:Date.now()-10800000,title:'Major browser ends support for third-party cookies — what this means for you',type:'link',link:'https://techcrunch.com',thumb:'https://picsum.photos/seed/tech99/200/150',votes:12400,flair:'Privacy',flairColor:'#673ab7'},
+  {id:'p6',subId:'ask',user:'curious_human',time:Date.now()-1800000,title:'What\'s a skill you learned during the pandemic that you still use every day?',type:'text',body:'Mine was bread baking. Started as a joke, now I make sourdough every weekend.',votes:8920,flair:'Discussion',flairColor:'#e91e63'},
 ];
+const SEED_COMMENTS={
+  p1:[{id:'c1',user:'react_dev',text:'Great write-up! Did you consider Bun instead of Node?',time:Date.now()-14400000,votes:342},{id:'c2',user:'old_guard',text:'Vanilla JS is underrated. Good choice.',time:Date.now()-10800000,votes:198}],
+  p3:[{id:'c3',user:'gamer_pro',text:'This is incredible. Which game?? I need to know.',time:Date.now()-2700000,votes:87}],
+  p6:[{id:'c4',user:'bakerBot',text:'Sourdough gang! I started during lockdown and now have four starters going.',time:Date.now()-900000,votes:56}],
+};
 
-let votes = {};
-let joined = {};
-let currentSort = 'hot';
-
-function fmtVotes(n) {
-  if(n >= 1000) return (n/1000).toFixed(1)+'k';
-  return n;
-}
-
-function renderPosts(posts) {
-  const feed = document.getElementById('postFeed');
-  feed.innerHTML = posts.map(p => {
-    const v = votes[p.id] || 0;
-    const count = p.votes + v;
-    const upClass = v===1?'voted-up':'';
-    const downClass = v===-1?'voted-down':'';
-    const countClass = v===1?'up':v===-1?'down':'';
-    let media = '';
-    if(p.type==='image') {
-      media = `<img class="post-image" src="${p.image}" alt="post image">`;
-    } else if(p.type==='text' && p.text) {
-      media = `<p class="post-text-preview">${p.text}</p>`;
-    }
-    let thumb = p.type==='link' && p.thumb ? `<img class="post-thumbnail" src="${p.thumb}" alt="">` : '';
-    let linkPreview = p.type==='link' ? `<div class="post-link-preview">🔗 ${p.link}</div>` : '';
-    let flair = p.flair ? `<span class="post-flair" style="background:${p.flairColor}20;color:${p.flairColor}">${p.flair}</span>` : '';
-    let awards = (p.awards||[]).map(a=>`<span class="award">${a}</span>`).join('');
-
-    return `<div class="post-card" id="post-${p.id}">
-      <div class="vote-col">
-        <button class="vote-btn ${upClass}" onclick="vote(${p.id},1,event)">
-          <svg viewBox="0 0 24 24"><path d="M12 4 L20 16 L4 16 Z"/></svg>
-        </button>
-        <span class="vote-count ${countClass}">${fmtVotes(count)}</span>
-        <button class="vote-btn down ${downClass}" onclick="vote(${p.id},-1,event)">
-          <svg viewBox="0 0 24 24"><path d="M12 20 L4 8 L20 8 Z"/></svg>
-        </button>
-      </div>
-      <div class="post-body">
-        <div class="post-meta">
-          <span class="sub" style="color:${p.subColor}">${p.sub}</span>
-          · Posted by <span>${p.user}</span> · ${p.time} ${awards}
-        </div>
-        <div class="post-title">${p.title}</div>
-        ${flair}
-        ${media}
-        ${linkPreview}
-        <div class="post-actions">
-          <button class="action-btn">
-            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            ${p.comments.toLocaleString()} Comments
-          </button>
-          <button class="action-btn" onclick="sharePost(${p.id},event)">
-            <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-            Share
-          </button>
-          <button class="action-btn">
-            <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            Save
-          </button>
-          <button class="action-btn">···</button>
-        </div>
-      </div>
-      ${thumb}
-    </div>`;
-  }).join('');
-}
-
-function renderCommunities() {
-  const el = document.getElementById('topCommunities');
-  el.innerHTML = COMMUNITIES.map((c,i) => {
-    const isJoined = joined[c.name];
-    return `<div class="community-item">
-      <span class="community-rank">${i+1}</span>
-      <div class="community-avatar" style="background:${c.color}22;color:${c.color}">${c.name[2].toUpperCase()}</div>
-      <div class="community-details">
-        <div class="community-name">${c.name}</div>
-        <div class="community-members">${c.members} members</div>
-      </div>
-      <button class="join-btn ${isJoined?'joined':''}" onclick="toggleJoin('${c.name}',this)">${isJoined?'Joined':'Join'}</button>
-    </div>`;
-  }).join('');
-}
-
-function vote(id, dir, e) {
-  e.stopPropagation();
-  const current = votes[id] || 0;
-  votes[id] = current === dir ? 0 : dir;
-  const sorted = getSorted();
-  renderPosts(sorted);
-}
-
-function toggleJoin(name, btn) {
-  joined[name] = !joined[name];
-  btn.textContent = joined[name] ? 'Joined' : 'Join';
-  btn.className = 'join-btn ' + (joined[name] ? 'joined' : '');
-}
-
-function setSort(btn, sort) {
-  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  currentSort = sort;
-  renderPosts(getSorted());
-}
-
-function getSorted() {
-  let p = [...POSTS];
-  if(currentSort==='new') p.sort((a,b)=>a.id-b.id);
-  else if(currentSort==='top') p.sort((a,b)=>b.votes-a.votes);
-  else if(currentSort==='rising') p.sort((a,b)=>b.comments-a.comments);
-  else p.sort((a,b)=>b.votes*0.7+b.comments*0.3 - (a.votes*0.7+a.comments*0.3));
-  return p;
-}
-
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-document.querySelectorAll('.modal-overlay').forEach(m => {
-  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
-});
-
-function switchTab(btn, area) {
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  ['postTextArea','postImageArea','postLinkArea'].forEach(id=>{
-    document.getElementById(id).style.display='none';
-  });
-  const map = {postText:'postTextArea',postImage:'postImageArea',postLink:'postLinkArea'};
-  document.getElementById(map[area]).style.display='block';
-}
-
-function submitPost() {
-  const title = document.getElementById('postTitle').value.trim();
-  const body = document.getElementById('postBody').value.trim();
-  const sub = document.getElementById('postCommunity').value;
-  if(!title) { alert('Please add a title.'); return; }
-  const newPost = {
-    id: Date.now(), sub, subColor:'#ff4500',
-    user:'u/you', time:'just now',
-    title, type:'text', text: body,
-    votes: 1, comments: 0, awards:[],
+// ─── STATE ──────────────────────────────────────────────────────
+function loadState(){
+  return{
+    posts:      LS.get('tr_posts')      ||SEED_POSTS,
+    comms:      LS.get('tr_comms')      ||SEED_COMMUNITIES,
+    comments:   LS.get('tr_comments')   ||SEED_COMMENTS,
+    votes:      LS.get('tr_votes')      ||{},
+    cvotes:     LS.get('tr_cvotes')     ||{},
+    joined:     LS.get('tr_joined')     ||{},
+    user:       LS.get('tr_user')       ||null,
+    accounts:   LS.get('tr_accounts')   ||[],
   };
-  POSTS.unshift(newPost);
-  closeModal('createPostModal');
-  document.getElementById('postTitle').value='';
-  document.getElementById('postBody').value='';
-  renderPosts(getSorted());
+}
+function save(){
+  LS.set('tr_posts',S.posts);LS.set('tr_comms',S.comms);LS.set('tr_comments',S.comments);
+  LS.set('tr_votes',S.votes);LS.set('tr_cvotes',S.cvotes);LS.set('tr_joined',S.joined);
+  LS.set('tr_user',S.user);LS.set('tr_accounts',S.accounts);
+}
+let S=loadState();
+let currentSort='hot';
+let currentPostId=null;
+let activeTab='tabText';
+
+// ─── UTILS ──────────────────────────────────────────────────────
+function fmt(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'k';return n}
+function ago(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+function getComm(id){return S.comms.find(c=>c.id===id)||{name:'unknown',color:'#888',id,desc:''}}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+
+// ─── MODALS ──────────────────────────────────────────────────────
+function openO(id){document.getElementById(id).classList.add('open')}
+function closeO(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+// ─── AUTH ────────────────────────────────────────────────────────
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(!u||!p){toast('Fill in all fields');return}
+  const acc=S.accounts.find(a=>a.u===u&&a.p===p);
+  if(!acc){toast('Wrong username or password');return}
+  S.user={username:u};save();closeO('loginModal');updateNav();toast('Welcome back, u/'+u+'!');
+}
+function doSignup(){
+  const u=document.getElementById('suUser').value.trim();
+  const p=document.getElementById('suPass').value;
+  if(!u||!p){toast('Fill in all fields');return}
+  if(u.length<3){toast('Username must be 3+ characters');return}
+  if(S.accounts.find(a=>a.u===u)){toast('Username taken');return}
+  S.accounts.push({u,p});S.user={username:u};save();closeO('signupModal');updateNav();toast('Welcome to Threadit, u/'+u+'!');
+}
+function doLogout(){S.user=null;save();updateNav();toast('Logged out')}
+function updateNav(){
+  document.getElementById('navRight').innerHTML=S.user
+    ?`<span style="font-weight:700;font-size:14px;white-space:nowrap">u/${S.user.username}</span>
+       <button class="btn btn-out" onclick="doLogout()" style="border-radius:4px">Log Out</button>`
+    :`<button class="btn btn-out" onclick="openO('loginModal')">Log In</button>
+      <button class="btn btn-fill" onclick="openO('signupModal')">Sign Up</button>`;
+}
+function needAuth(fn){if(!S.user){toast('Log in first');openO('loginModal');return}fn()}
+
+// ─── SORT ────────────────────────────────────────────────────────
+function sorted(posts){
+  const p=posts.map(x=>({...x,_v:x.votes+(S.votes[x.id]||0)}));
+  if(currentSort==='new')  return p.sort((a,b)=>b.time-a.time);
+  if(currentSort==='top')  return p.sort((a,b)=>b._v-a._v);
+  if(currentSort==='rising')return p.sort((a,b)=>(S.comments[b.id]||[]).length-(S.comments[a.id]||[]).length);
+  return p.sort((a,b)=>b._v*0.7+(S.comments[b.id]||[]).length*50-(a._v*0.7+(S.comments[a.id]||[]).length*50));
+}
+function setSort(btn,sort){
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentSort=sort;renderFeed(S.posts);
 }
 
-function sharePost(id, e) {
-  e.stopPropagation();
-  navigator.clipboard?.writeText(window.location.href+'#post-'+id)
-    .then(()=>showToast('Link copied!'))
-    .catch(()=>showToast('Link copied!'));
+// ─── FEED ────────────────────────────────────────────────────────
+function renderFeed(posts){
+  const el=document.getElementById('postFeed');
+  const s=sorted(posts);
+  if(!s.length){el.innerHTML='<div class="empty"><h3>No posts found</h3><p>Be the first to post something!</p></div>';return}
+  el.innerHTML=s.map(p=>cardHTML(p)).join('');
+}
+function cardHTML(p){
+  const comm=getComm(p.subId);
+  const vd=S.votes[p.id]||0;
+  const cnt=p.votes+vd;
+  const comments=(S.comments[p.id]||[]).length;
+  let media='';
+  if(p.type==='image'&&p.image)media=`<img class="post-img" src="${esc(p.image)}" alt="" onerror="this.style.display='none'">`;
+  else if(p.body)media=`<p class="post-preview">${esc(p.body)}</p>`;
+  const thumb=(p.type==='link'&&p.thumb)?`<img class="post-thumb" src="${esc(p.thumb)}" alt="" onerror="this.style.display='none'">`:'';
+  const flair=p.flair?`<span class="flair" style="background:${p.flairColor}22;color:${p.flairColor}">${esc(p.flair)}</span>`:'';
+  return`<div class="post-card" onclick="openPost('${p.id}')">
+    <div class="vote-col" onclick="event.stopPropagation()">
+      <button class="vote-btn${vd===1?' uv-on':''}" onclick="castVote('${p.id}',1)"><svg viewBox="0 0 24 24"><path d="M12 4L20 16H4z"/></svg></button>
+      <span class="vote-count${vd===1?' up':vd===-1?' dn':''}">${fmt(cnt)}</span>
+      <button class="vote-btn dv${vd===-1?' dv-on':''}" onclick="castVote('${p.id}',-1)"><svg viewBox="0 0 24 24"><path d="M12 20L4 8H20z"/></svg></button>
+    </div>
+    <div class="post-body">
+      <div class="post-meta"><span class="sub-name" style="color:${comm.color}">r/${comm.name}</span> · u/${esc(p.user)} · ${ago(p.time)}</div>
+      <div class="post-title">${esc(p.title)}</div>
+      ${flair}${media}
+      <div class="post-actions" onclick="event.stopPropagation()">
+        <button class="act-btn" onclick="openPost('${p.id}')">💬 ${comments} Comment${comments!==1?'s':''}</button>
+        <button class="act-btn" onclick="sharePost('${p.id}')">🔗 Share</button>
+        <button class="act-btn" onclick="toast('Saved!')">🔖 Save</button>
+      </div>
+    </div>
+    ${thumb}
+  </div>`;
 }
 
-function showToast(msg) {
-  const t = document.createElement('div');
-  t.textContent = msg;
-  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:999;';
-  document.body.appendChild(t);
-  setTimeout(()=>t.remove(), 2000);
+// ─── VOTING ──────────────────────────────────────────────────────
+function castVote(postId,dir){
+  S.votes[postId]=(S.votes[postId]||0)===dir?0:dir;
+  save();renderFeed(S.posts);
+}
+function castCVote(cid,postId,dir){
+  S.cvotes[cid]=(S.cvotes[cid]||0)===dir?0:dir;
+  save();renderComments(postId);
 }
 
-function handleSearch(val) {
-  if(!val.trim()) return;
-  // Just a UI demo
+// ─── POST DETAIL ─────────────────────────────────────────────────
+function openPost(postId){
+  currentPostId=postId;
+  const p=S.posts.find(x=>x.id===postId);
+  if(!p)return;
+  const comm=getComm(p.subId);
+  const vd=S.votes[p.id]||0;
+  const cnt=p.votes+vd;
+  let media='';
+  if(p.type==='image'&&p.image)media=`<img class="detail-img" src="${esc(p.image)}" alt="" onerror="this.style.display='none'">`;
+  if(p.type==='link'&&p.link)media+=`<div style="margin-bottom:12px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-size:13px">🔗 <a href="${esc(p.link)}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(p.link)}</a></div>`;
+  const flair=p.flair?`<span class="flair" style="background:${p.flairColor}22;color:${p.flairColor}">${esc(p.flair)}</span><br>`:'';
+  const isOwner=S.user&&S.user.username===p.user;
+  document.getElementById('detailContent').innerHTML=`
+    <div class="detail-card">
+      <div class="post-meta"><span class="sub-name" style="color:${comm.color}">r/${comm.name}</span> · u/${esc(p.user)} · ${ago(p.time)}</div>
+      <div class="detail-title">${esc(p.title)}</div>
+      ${flair}${media}
+      ${p.body?`<div class="detail-body">${esc(p.body)}</div>`:''}
+      <div class="detail-actions">
+        <button class="vote-btn${vd===1?' uv-on':''}" onclick="castVote('${p.id}',1)" style="width:auto;padding:6px 8px;gap:4px;display:flex;align-items:center;font-size:13px;font-weight:700;font-family:inherit;color:var(--muted)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="${vd===1?'var(--upvote)':'var(--muted)'}"><path d="M12 4L20 16H4z"/></svg>
+          <span style="font-weight:700;color:${vd===1?'var(--upvote)':vd===-1?'var(--downvote)':'var(--text)'}">${fmt(cnt)}</span>
+        </button>
+        <button class="vote-btn dv${vd===-1?' dv-on':''}" onclick="castVote('${p.id}',-1)" style="width:auto;padding:6px 4px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="${vd===-1?'var(--downvote)':'var(--muted)'}"><path d="M12 20L4 8H20z"/></svg>
+        </button>
+        <button class="act-btn" onclick="sharePost('${p.id}')">🔗 Share</button>
+        <button class="act-btn" onclick="toast('Saved!')">🔖 Save</button>
+        ${isOwner?`<button class="act-btn" style="color:#e00" onclick="deletePost('${p.id}')">🗑 Delete</button>`:''}
+      </div>
+    </div>`;
+  renderComments(postId);
+  document.getElementById('detailSidebar').innerHTML=detailSidebarHTML(comm);
+  showPage('detailPage');
+  window.scrollTo(0,0);
 }
 
-// Init
-renderPosts(getSorted());
-renderCommunities();
+function renderComments(postId){
+  const comments=(S.comments[postId]||[]).slice().sort((a,b)=>b.votes+(S.cvotes[b.id]||0)-(a.votes+(S.cvotes[a.id]||0)));
+  const el=document.getElementById('commentsList');
+  if(!comments.length){el.innerHTML='<p style="color:var(--muted);font-size:14px;padding:16px 0">No comments yet. Be the first!</p>';return}
+  el.innerHTML=comments.map(c=>{
+    const cv=S.cvotes[c.id]||0;const ct=c.votes+cv;
+    const isOwner=S.user&&S.user.username===c.user;
+    return`<div class="comment">
+      <div class="comment-av">${c.user.slice(0,2).toUpperCase()}</div>
+      <div>
+        <div class="comment-user">u/${esc(c.user)} <span>· ${ago(c.time)}</span></div>
+        <div class="comment-text">${esc(c.text)}</div>
+        <div class="comment-acts">
+          <button class="c-act" onclick="castCVote('${c.id}','${postId}',1)" style="${cv===1?'color:var(--upvote)':''}">▲ ${ct}</button>
+          <button class="c-act" onclick="castCVote('${c.id}','${postId}',-1)" style="${cv===-1?'color:var(--downvote)':''}">▼</button>
+          ${isOwner?`<button class="c-act" style="color:#e00" onclick="deleteComment('${c.id}','${postId}')">Delete</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function submitComment(){
+  if(!S.user){toast('Log in to comment');openO('loginModal');return}
+  const txt=document.getElementById('commentInput').value.trim();
+  if(!txt){toast('Write something first');return}
+  if(!S.comments[currentPostId])S.comments[currentPostId]=[];
+  S.comments[currentPostId].push({id:uid(),user:S.user.username,text:txt,time:Date.now(),votes:1});
+  document.getElementById('commentInput').value='';
+  save();renderComments(currentPostId);toast('Comment posted!');
+}
+function deleteComment(cid,postId){
+  if(!confirm('Delete this comment?'))return;
+  S.comments[postId]=(S.comments[postId]||[]).filter(c=>c.id!==cid);
+  save();renderComments(postId);toast('Deleted');
+}
+function deletePost(postId){
+  if(!confirm('Delete this post?'))return;
+  S.posts=S.posts.filter(p=>p.id!==postId);save();showHome();toast('Post deleted');
+}
+
+// ─── CREATE POST ─────────────────────────────────────────────────
+function switchTab(btn,tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  ['tabText','tabImage','tabLink'].forEach(t=>document.getElementById(t).style.display='none');
+  document.getElementById(tab).style.display='block';activeTab=tab;
+}
+function fillCommSelect(){
+  document.getElementById('pComm').innerHTML=S.comms.map(c=>`<option value="${c.id}">r/${c.name}</option>`).join('');
+}
+function submitPost(){
+  needAuth(()=>{
+    const title=document.getElementById('pTitle').value.trim();
+    if(!title){toast('Title is required');return}
+    const subId=document.getElementById('pComm').value;
+    const body=document.getElementById('pText').value.trim();
+    const image=document.getElementById('pImage').value.trim();
+    const link=document.getElementById('pLink').value.trim();
+    const type=activeTab==='tabImage'?'image':activeTab==='tabLink'?'link':'text';
+    const post={id:uid(),subId,user:S.user.username,time:Date.now(),title,type,body,votes:1,flair:'',flairColor:''};
+    if(type==='image')post.image=image;
+    if(type==='link')post.link=link;
+    S.posts.unshift(post);save();
+    closeO('createPostModal');
+    ['pTitle','pText','pImage','pLink'].forEach(id=>document.getElementById(id).value='');
+    renderFeed(S.posts);toast('Post created!');
+  });
+}
+
+// ─── CREATE COMMUNITY ────────────────────────────────────────────
+function createCommunity(){
+  needAuth(()=>{
+    const name=document.getElementById('ccName').value.trim().replace(/\s+/g,'_');
+    const desc=document.getElementById('ccDesc').value.trim();
+    if(!name||name.length<3){toast('Name must be 3+ chars, no spaces');return}
+    if(S.comms.find(c=>c.name.toLowerCase()===name.toLowerCase())){toast('Community already exists');return}
+    const colors=['#ff4500','#0079d3','#009688','#673ab7','#e91e63','#ff9800','#4caf50'];
+    const comm={id:uid(),name,desc,color:colors[Math.floor(Math.random()*colors.length)],members:1};
+    S.comms.push(comm);S.joined[comm.id]=true;save();
+    closeO('createCommModal');fillCommSelect();renderSidebar();
+    toast('r/'+name+' created!');
+  });
+}
+
+// ─── JOIN ────────────────────────────────────────────────────────
+function toggleJoin(cid){
+  needAuth(()=>{
+    S.joined[cid]=!S.joined[cid];
+    const c=S.comms.find(x=>x.id===cid);
+    if(c)c.members+=S.joined[cid]?1:-1;
+    save();renderSidebar();
+    if(currentPostId)document.getElementById('detailSidebar').innerHTML=detailSidebarHTML(getComm(cid));
+  });
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────
+function doSearch(val){
+  if(!val.trim()){renderFeed(S.posts);return}
+  const q=val.toLowerCase();
+  renderFeed(S.posts.filter(p=>p.title.toLowerCase().includes(q)||(p.body||'').toLowerCase().includes(q)||getComm(p.subId).name.toLowerCase().includes(q)||p.user.toLowerCase().includes(q)));
+}
+
+// ─── SHARE ───────────────────────────────────────────────────────
+function sharePost(postId){navigator.clipboard?.writeText(location.href.split('#')[0]+'#'+postId).catch(()=>{});toast('Link copied!')}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────
+function commRowsHTML(){
+  return S.comms.slice(0,8).map((c,i)=>`
+    <div class="comm-row">
+      <span class="comm-rank">${i+1}</span>
+      <div class="comm-av" style="background:${c.color}22;color:${c.color}">${c.name[0].toUpperCase()}</div>
+      <div style="flex:1"><div class="comm-name">r/${c.name}</div><div class="comm-mem">${fmt(c.members)} members</div></div>
+      <button class="join-btn${S.joined[c.id]?' j':''}" onclick="toggleJoin('${c.id}')">${S.joined[c.id]?'Joined':'Join'}</button>
+    </div>`).join('');
+}
+function footerHTML(){return`<div class="widget"><div class="footer-links"><a href="#">Help</a> · <a href="#">About</a> · <a href="#">Careers</a> · <a href="#">Press</a> · <a href="#">Rules</a> · <a href="#">Privacy</a><p style="margin-top:8px;font-size:11px">Threadit Inc © 2025</p></div></div>`}
+function renderSidebar(){
+  document.getElementById('homeSidebar').innerHTML=`
+    <div class="widget">
+      <div class="widget-head orange">🏠 Home</div>
+      <div class="widget-body">
+        <p>Your personal Threadit frontpage. Check in with your favorite communities.</p>
+        <button class="w-btn" onclick="needAuth(()=>{fillCommSelect();openO('createPostModal')})">+ Create Post</button>
+        <button class="w-btn w-btn-out" onclick="needAuth(()=>openO('createCommModal'))">Create Community</button>
+      </div>
+    </div>
+    <div class="widget"><div class="widget-head">🏆 Top Communities</div><div class="widget-body">${commRowsHTML()}</div></div>
+    ${footerHTML()}`;
+}
+function detailSidebarHTML(comm){
+  return`<div class="widget">
+    <div class="widget-head" style="background:${comm.color};color:#fff">r/${comm.name}</div>
+    <div class="widget-body">
+      <p>${esc(comm.desc||'Welcome to this community!')}</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">${fmt(comm.members)} members</p>
+      <button class="w-btn${S.joined[comm.id]?' w-btn-out':''}" onclick="toggleJoin('${comm.id}')">${S.joined[comm.id]?'✓ Joined':'Join'}</button>
+    </div>
+  </div>
+  <div class="widget"><div class="widget-head">🏆 Top Communities</div><div class="widget-body">${commRowsHTML()}</div></div>
+  ${footerHTML()}`;
+}
+
+// ─── PAGES ───────────────────────────────────────────────────────
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function showHome(){
+  currentPostId=null;
+  document.getElementById('searchInput').value='';
+  renderFeed(S.posts);showPage('homePage');window.scrollTo(0,0);
+}
+
+// ─── ESCAPE ──────────────────────────────────────────────────────
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ─── INIT ────────────────────────────────────────────────────────
+updateNav();fillCommSelect();renderFeed(S.posts);renderSidebar();
 </script>
 </body>
 </html>
