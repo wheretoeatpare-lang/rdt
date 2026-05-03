@@ -3,17 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Threadit</title>
+<title id="pageTitle">Threadit – The Front Page of the Internet</title>
+<meta name="description" id="pageDesc" content="Threadit is a network of communities where people can dive into their interests.">
+<meta property="og:title" id="ogTitle" content="Threadit">
+<meta property="og:description" id="ogDesc" content="Threadit – The Front Page of the Internet">
+<link rel="canonical" id="canonicalLink" href="">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dae0e6;--surface:#fff;--surface2:#f6f7f8;--border:#edeff1;--text:#1c1c1c;--muted:#878a8c;--accent:#ff4500;--blue:#0079d3;--upvote:#ff4500;--downvote:#7193ff;--radius:4px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+
+/* NAV */
 nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--accent);text-decoration:none;cursor:pointer}
 .logo-icon{width:32px;height:32px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .logo-icon svg{fill:#fff;width:20px;height:20px}
-.search-wrap{flex:1;max-width:690px;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:0 14px;gap:8px;transition:.15s}
+.breadcrumb{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.breadcrumb a{color:var(--text);text-decoration:none;cursor:pointer}.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb span{color:var(--muted)}
+.search-wrap{flex:1;max-width:600px;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:0 14px;gap:8px;transition:.15s}
 .search-wrap:focus-within{background:#fff;border-color:var(--blue)}
 .search-wrap input{flex:1;border:none;background:none;font-size:14px;color:var(--text);outline:none;padding:8px 0;font-family:inherit}
 .search-wrap input::placeholder{color:var(--muted)}
@@ -21,15 +30,31 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
 .btn{padding:6px 16px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.15s}
 .btn-out{background:none;border:1.5px solid var(--blue);color:var(--blue)}.btn-out:hover{background:rgba(0,121,211,.06)}
 .btn-fill{background:var(--blue);color:#fff}.btn-fill:hover{opacity:.9}
+
+/* LAYOUT */
 .page{display:none}.page.active{display:block}
 .layout{max-width:1200px;margin:0 auto;display:flex;gap:24px;padding:20px 24px}
 .feed{flex:1;min-width:0}
 .sidebar{width:312px;min-width:312px}
+
+/* COMMUNITY BANNER */
+.comm-banner{background:var(--surface);border-bottom:1px solid var(--border);margin-bottom:0}
+.comm-banner-bg{height:80px;background:linear-gradient(135deg,#ff4500,#ff6b35)}
+.comm-banner-info{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:flex-end;gap:16px;transform:translateY(-20px)}
+.comm-avatar-large{width:64px;height:64px;border-radius:50%;border:4px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;flex-shrink:0}
+.comm-banner-text h1{font-size:22px;font-weight:700;margin-bottom:2px}
+.comm-banner-text p{font-size:14px;color:var(--muted)}
+.comm-banner-actions{margin-left:auto;padding-bottom:4px;display:flex;gap:8px;align-items:center}
+
+/* SORT BAR */
 .sort-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;display:flex;gap:4px;margin-bottom:10px}
 .sort-btn{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:var(--radius);font-size:14px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;transition:.12s}
 .sort-btn:hover,.sort-btn.active{background:var(--surface2);color:var(--accent)}
-.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;display:flex;cursor:pointer;transition:border-color .12s}
+
+/* POST CARD */
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;display:flex;transition:border-color .12s}
 .post-card:hover{border-color:#818384}
+.post-card-link{flex:1;display:flex;text-decoration:none;color:inherit;cursor:pointer;min-width:0}
 .vote-col{width:40px;min-width:40px;background:var(--surface2);border-radius:var(--radius) 0 0 var(--radius);display:flex;flex-direction:column;align-items:center;padding:8px 4px;gap:2px}
 .vote-btn{width:24px;height:24px;border-radius:var(--radius);border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vote-btn svg{width:18px;height:18px;fill:var(--muted);transition:.1s}
@@ -39,7 +64,7 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
 .vote-count.up{color:var(--upvote)}.vote-count.dn{color:var(--downvote)}
 .post-body{flex:1;padding:8px;min-width:0}
 .post-meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:6px}
-.sub-name{font-weight:700}
+.sub-link{font-weight:700;color:var(--text);text-decoration:none;cursor:pointer}.sub-link:hover{text-decoration:underline}
 .post-title{font-size:18px;font-weight:500;margin-bottom:6px;line-height:1.3}
 .post-preview{font-size:14px;opacity:.8;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .post-img{width:100%;max-height:400px;object-fit:cover;border-radius:2px;margin-bottom:8px;display:block}
@@ -48,6 +73,11 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
 .act-btn:hover{background:var(--surface2);color:var(--text)}
 .post-thumb{width:96px;min-width:96px;height:72px;object-fit:cover;border-radius:2px;margin:8px 8px 8px 0;align-self:center}
 .flair{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;margin-bottom:6px}
+
+/* URL BADGE */
+.url-badge{font-size:11px;color:var(--muted);font-family:monospace;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:1px 6px;margin-bottom:6px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+
+/* WIDGET */
 .widget{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
 .widget-head{padding:10px 12px;font-weight:700;font-size:14px}
 .widget-head.orange{background:var(--accent);color:#fff}
@@ -56,42 +86,47 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
 .w-btn{display:block;width:100%;padding:8px;border-radius:var(--radius);background:var(--accent);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;transition:.15s;text-align:center}
 .w-btn:hover{opacity:.9}
 .w-btn-out{background:none;border:1.5px solid var(--blue);color:var(--blue)}.w-btn-out:hover{background:rgba(0,121,211,.06)}
-.comm-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.comm-row{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+.comm-row:hover .comm-name{text-decoration:underline}
 .comm-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
 .comm-rank{color:var(--muted);font-size:12px;width:20px}
 .comm-name{font-size:14px;font-weight:700}
 .comm-mem{font-size:12px;color:var(--muted)}
 .join-btn{padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;background:var(--blue);color:#fff;border:none;cursor:pointer;font-family:inherit}
 .join-btn.j{background:none;border:1.5px solid var(--blue);color:var(--blue)}
+
+/* MODAL */
 .overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);justify-content:center;align-items:flex-start;padding-top:60px}
 .overlay.open{display:flex}
-.modal{background:var(--surface);border-radius:8px;width:540px;max-width:95vw;max-height:80vh;overflow-y:auto}
-.modal-head{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
+.modal{background:var(--surface);border-radius:8px;width:560px;max-width:95vw;max-height:85vh;overflow-y:auto}
+.modal-head{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;position:sticky;top:0;background:var(--surface);z-index:1}
 .modal-x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
 .modal-body{padding:16px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);text-transform:uppercase}
-.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);outline:none}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);outline:none;transition:.15s}
 .field input:focus,.field textarea:focus{border-color:var(--blue)}
 .field textarea{min-height:100px;resize:vertical}
 .char-ct{text-align:right;font-size:11px;color:var(--muted)}
+.slug-preview{font-size:12px;color:var(--muted);margin-top:4px;font-family:monospace;background:var(--surface2);padding:4px 8px;border-radius:3px;border:1px solid var(--border);word-break:break-all}
 .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
 .tab{padding:10px 16px;font-size:14px;font-weight:700;border:none;background:none;cursor:pointer;font-family:inherit;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 .modal-btn{width:100%;padding:10px;border-radius:var(--radius);background:var(--blue);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px}
 .modal-btn:hover{opacity:.9}
+
+/* POST DETAIL */
 .detail-layout{max-width:1200px;margin:0 auto;display:flex;gap:24px;padding:20px 24px}
 .detail-main{flex:1;min-width:0}
-.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px;font-family:inherit;color:var(--text)}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px;font-family:inherit;color:var(--text);text-decoration:none}
 .back-btn:hover{border-color:#818384}
 .detail-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
 .detail-title{font-size:22px;font-weight:600;margin:8px 0 12px}
-.detail-body{font-size:15px;line-height:1.7;margin-bottom:16px}
+.detail-body{font-size:15px;line-height:1.7;margin-bottom:16px;white-space:pre-wrap}
 .detail-img{width:100%;max-height:600px;object-fit:contain;border-radius:2px;margin-bottom:16px}
 .detail-actions{display:flex;gap:4px;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap;align-items:center}
 .comments-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
-.comment-box{margin-bottom:16px}
-.comment-box textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:14px;font-family:inherit;resize:vertical;min-height:80px;outline:none}
+.comment-box textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:14px;font-family:inherit;resize:vertical;min-height:80px;outline:none;transition:.15s}
 .comment-box textarea:focus{border-color:var(--blue)}
 .comment-submit{padding:6px 16px;border-radius:20px;background:var(--blue);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
 .comment-submit:hover{opacity:.9}
@@ -99,27 +134,32 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
 .comment-av{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--muted)}
 .comment-user{font-size:12px;font-weight:700;margin-bottom:4px}
 .comment-user span{color:var(--muted);font-weight:400}
-.comment-text{font-size:14px;line-height:1.6;margin-bottom:6px}
+.comment-text{font-size:14px;line-height:1.6;margin-bottom:6px;white-space:pre-wrap}
 .comment-acts{display:flex;gap:8px}
 .c-act{font-size:12px;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;padding:2px 4px;border-radius:var(--radius)}
 .c-act:hover{background:var(--surface2);color:var(--text)}
 .footer-links{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px;padding:12px}
 .footer-links a{color:var(--muted);text-decoration:none}.footer-links a:hover{text-decoration:underline}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:999;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:999;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 .toast.show{opacity:1}
 .empty{text-align:center;padding:48px 16px;color:var(--muted)}
 .empty h3{font-size:18px;margin-bottom:8px;color:var(--text)}
+.not-found{text-align:center;padding:80px 16px}
+.not-found h2{font-size:32px;font-weight:700;color:var(--accent);margin-bottom:12px}
+.not-found p{font-size:16px;color:var(--muted);margin-bottom:24px}
 @media(max-width:960px){.sidebar,.detail-sidebar{display:none}}
-@media(max-width:640px){.layout,.detail-layout{padding:10px 0;gap:0}.post-title{font-size:15px}.detail-title{font-size:17px}}
+@media(max-width:640px){.layout,.detail-layout{padding:10px 0;gap:0}.post-title{font-size:15px}.detail-title{font-size:17px}.comm-banner-info{flex-wrap:wrap}.comm-banner-actions{width:100%;margin-left:0}}
 </style>
 </head>
 <body>
 
+<!-- NAV -->
 <nav>
-  <div class="logo" onclick="showHome()">
+  <div class="logo" onclick="navigate('/')">
     <div class="logo-icon"><svg viewBox="0 0 20 20"><path d="M12.5 1a2.5 2.5 0 0 1 .5 4.95V7l3 1.5a1.5 1.5 0 0 1 .79 1.32v.5a3 3 0 1 1-3.27 2.94L10 14l-3.02-1.24A3 3 0 1 1 3.21 10.32v-.5A1.5 1.5 0 0 1 4 8.5L7 7V5.95A2.5 2.5 0 0 1 7.5 1h5zm0 1.5h-5A1 1 0 1 0 7.5 4H12.5a1 1 0 0 0 0-2zM6 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></div>
     threadit
   </div>
+  <div class="breadcrumb" id="breadcrumb"></div>
   <div class="search-wrap">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="#878a8c"><path d="M21 19l-5.2-5.2a7.5 7.5 0 1 0-1.4 1.4L19.6 20.4 21 19zM10.5 16A5.5 5.5 0 1 1 16 10.5 5.5 5.5 0 0 1 10.5 16z"/></svg>
     <input type="text" id="searchInput" placeholder="Search Threadit" oninput="doSearch(this.value)">
@@ -127,38 +167,15 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
   <div class="nav-right" id="navRight"></div>
 </nav>
 
-<!-- HOME PAGE -->
-<div class="page active" id="homePage">
-  <div class="layout">
-    <main class="feed">
-      <div class="sort-bar">
-        <button class="sort-btn active" onclick="setSort(this,'hot')">🔥 Hot</button>
-        <button class="sort-btn" onclick="setSort(this,'new')">✨ New</button>
-        <button class="sort-btn" onclick="setSort(this,'top')">📈 Top</button>
-        <button class="sort-btn" onclick="setSort(this,'rising')">🚀 Rising</button>
-      </div>
-      <div id="postFeed"></div>
-    </main>
-    <aside class="sidebar" id="homeSidebar"></aside>
-  </div>
-</div>
-
-<!-- DETAIL PAGE -->
-<div class="page" id="detailPage">
-  <div class="detail-layout">
-    <main class="detail-main">
-      <button class="back-btn" onclick="showHome()">← Back to Feed</button>
-      <div id="detailContent"></div>
-      <div class="comments-card">
-        <h3 style="margin-bottom:14px;font-size:16px">Comments</h3>
-        <div class="comment-box">
-          <textarea id="commentInput" placeholder="What are your thoughts?"></textarea><br>
-          <button class="comment-submit" onclick="submitComment()">Comment</button>
-        </div>
-        <div id="commentsList"></div>
-      </div>
-    </main>
-    <aside class="sidebar detail-sidebar" id="detailSidebar"></aside>
+<!-- PAGES -->
+<div class="page active" id="pg-home"></div>
+<div class="page" id="pg-community"></div>
+<div class="page" id="pg-post"></div>
+<div class="page" id="pg-notfound">
+  <div class="not-found">
+    <h2>404</h2>
+    <p>This page doesn't exist or was removed.</p>
+    <button class="btn btn-fill" onclick="navigate('/')">Go Home</button>
   </div>
 </div>
 
@@ -172,11 +189,12 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
         <button class="tab" onclick="switchTab(this,'tabImage')">🖼 Image</button>
         <button class="tab" onclick="switchTab(this,'tabLink')">🔗 Link</button>
       </div>
-      <div class="field"><label>Community</label><select id="pComm" style="cursor:pointer"></select></div>
+      <div class="field"><label>Community</label><select id="pComm" style="cursor:pointer" onchange="updatePostSlugPreview()"></select></div>
       <div class="field">
         <label>Title *</label>
-        <input type="text" id="pTitle" maxlength="300" placeholder="Tell us what's on your mind" oninput="document.getElementById('pTitleCt').textContent=this.value.length+'/300'">
+        <input type="text" id="pTitle" maxlength="300" placeholder="Tell us what's on your mind" oninput="document.getElementById('pTitleCt').textContent=this.value.length+'/300';updatePostSlugPreview()">
         <div class="char-ct" id="pTitleCt">0/300</div>
+        <div class="slug-preview" id="postSlugPreview">URL will appear here</div>
       </div>
       <div id="tabText" class="field"><label>Text (optional)</label><textarea id="pText" placeholder="What are your thoughts?"></textarea></div>
       <div id="tabImage" class="field" style="display:none"><label>Image URL</label><input type="text" id="pImage" placeholder="https://example.com/image.jpg"></div>
@@ -221,9 +239,10 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
     <div class="modal-head">Create Community <button class="modal-x" onclick="closeO('createCommModal')">✕</button></div>
     <div class="modal-body">
       <div class="field">
-        <label>Name * (no spaces)</label>
-        <input type="text" id="ccName" maxlength="21" placeholder="community_name" oninput="document.getElementById('ccCt').textContent=this.value.length+'/21'">
+        <label>Community Name * (letters, numbers, underscores)</label>
+        <input type="text" id="ccName" maxlength="21" placeholder="e.g. programming" oninput="document.getElementById('ccCt').textContent=this.value.length+'/21';updateCommSlugPreview()">
         <div class="char-ct" id="ccCt">0/21</div>
+        <div class="slug-preview" id="commSlugPreview">/r/community-name</div>
       </div>
       <div class="field"><label>Description</label><textarea id="ccDesc" placeholder="What is this community about?"></textarea></div>
       <div class="field"><label>Type</label><select id="ccType" style="cursor:pointer"><option>Public</option><option>Restricted</option><option>Private</option></select></div>
@@ -236,65 +255,566 @@ nav{position:sticky;top:0;z-index:100;height:48px;background:var(--surface);bord
 
 <script>
 // ─── STORAGE ────────────────────────────────────────────────────
-const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const LS={
+  get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
 
 // ─── SEED DATA ──────────────────────────────────────────────────
-const SEED_COMMUNITIES=[
-  {id:'prog',name:'programming',color:'#ff6314',desc:'All things programming and software development.',members:5100000},
-  {id:'wnews',name:'worldnews',color:'#0079d3',desc:'Major news from around the world.',members:28300000},
-  {id:'gaming',name:'gaming',color:'#ff4500',desc:'Gaming news, reviews, screenshots, and more.',members:36800000},
-  {id:'science',name:'science',color:'#009688',desc:'Science, research, and discoveries.',members:30200000},
-  {id:'tech',name:'technology',color:'#673ab7',desc:'Advancements in technology and civilization.',members:14700000},
-  {id:'ask',name:'AskThreadit',color:'#e91e63',desc:'Ask and answer interesting questions.',members:9800000},
+const SEED_COMMS=[
+  {id:'prog',    name:'programming', slug:'programming', color:'#ff6314',desc:'All things programming and software development.',members:5100000},
+  {id:'wnews',   name:'worldnews',   slug:'worldnews',   color:'#0079d3',desc:'Major news from around the world.',members:28300000},
+  {id:'gaming',  name:'gaming',      slug:'gaming',      color:'#ff4500',desc:'Gaming news, reviews, screenshots, and more.',members:36800000},
+  {id:'science', name:'science',     slug:'science',     color:'#009688',desc:'Science, research, and discoveries.',members:30200000},
+  {id:'tech',    name:'technology',  slug:'technology',  color:'#673ab7',desc:'Advancements in technology and civilization.',members:14700000},
+  {id:'ask',     name:'AskThreadit', slug:'askthreadit', color:'#e91e63',desc:'Ask and answer interesting questions.',members:9800000},
 ];
 const SEED_POSTS=[
-  {id:'p1',subId:'prog',user:'devguru42',time:Date.now()-18000000,title:'I built a full-stack app in 24 hours using only open-source tools — here\'s what I learned',type:'text',body:'After months of procrastinating I finally challenged myself. Stack: SQLite + Express + vanilla JS. Key takeaway: keep it boring. Boring tech ships.',votes:24800,flair:'Project',flairColor:'#ff4500'},
-  {id:'p2',subId:'wnews',user:'newsbot',time:Date.now()-7200000,title:'Scientists announce breakthrough in room-temperature superconductivity — peer review underway',type:'link',link:'https://science.org',thumb:'https://picsum.photos/seed/super/200/150',votes:67300,flair:'Science',flairColor:'#1a73e8'},
-  {id:'p3',subId:'gaming',user:'pixel_knight',time:Date.now()-3600000,title:'After 500 hours I finally beat the hardest boss in the game. No guides, no cheats.',type:'image',image:'https://picsum.photos/seed/game42/900/400',votes:98200,flair:'Achievement',flairColor:'#ff9800'},
-  {id:'p4',subId:'science',user:'prof_science',time:Date.now()-28800000,title:'New study: daily 10-minute mindfulness sessions significantly reduce cortisol levels in high-stress workers',type:'text',body:'Researchers followed 1,200 participants over 12 weeks. Results were replicated across demographics (p<0.001).',votes:45100,flair:'Psychology',flairColor:'#4caf50'},
-  {id:'p5',subId:'tech',user:'techinsider',time:Date.now()-10800000,title:'Major browser ends support for third-party cookies — what this means for you',type:'link',link:'https://techcrunch.com',thumb:'https://picsum.photos/seed/tech99/200/150',votes:12400,flair:'Privacy',flairColor:'#673ab7'},
-  {id:'p6',subId:'ask',user:'curious_human',time:Date.now()-1800000,title:'What\'s a skill you learned during the pandemic that you still use every day?',type:'text',body:'Mine was bread baking. Started as a joke, now I make sourdough every weekend.',votes:8920,flair:'Discussion',flairColor:'#e91e63'},
+  {id:'p1',subId:'prog',user:'devguru42',time:Date.now()-18000000,
+   title:'I built a full-stack app in 24 hours using only open-source tools',
+   slug:'i-built-a-full-stack-app-in-24-hours-using-only-open-source-tools',
+   type:'text',body:'After months of procrastinating I finally challenged myself. Stack: SQLite + Express + vanilla JS.\n\nKey takeaway: keep it boring. Boring tech ships.\n\nHere\'s what I learned along the way...',
+   votes:24800,flair:'Project',flairColor:'#ff4500'},
+  {id:'p2',subId:'wnews',user:'newsbot',time:Date.now()-7200000,
+   title:'Scientists announce breakthrough in room-temperature superconductivity',
+   slug:'scientists-announce-breakthrough-in-room-temperature-superconductivity',
+   type:'link',link:'https://science.org',thumb:'https://picsum.photos/seed/super/200/150',
+   votes:67300,flair:'Science',flairColor:'#1a73e8'},
+  {id:'p3',subId:'gaming',user:'pixel_knight',time:Date.now()-3600000,
+   title:'After 500 hours I finally beat the hardest boss — no guides, no cheats',
+   slug:'after-500-hours-i-finally-beat-the-hardest-boss-no-guides-no-cheats',
+   type:'image',image:'https://picsum.photos/seed/game42/900/400',
+   votes:98200,flair:'Achievement',flairColor:'#ff9800'},
+  {id:'p4',subId:'science',user:'prof_science',time:Date.now()-28800000,
+   title:'Daily 10-minute mindfulness sessions significantly reduce cortisol in high-stress workers',
+   slug:'daily-10-minute-mindfulness-sessions-significantly-reduce-cortisol-in-high-stress-workers',
+   type:'text',body:'Researchers followed 1,200 participants over 12 weeks.\n\nResults were replicated across demographics (p<0.001). The effect size was particularly large in participants who had never meditated before.',
+   votes:45100,flair:'Psychology',flairColor:'#4caf50'},
+  {id:'p5',subId:'tech',user:'techinsider',time:Date.now()-10800000,
+   title:'Major browser ends support for third-party cookies — what this means for you',
+   slug:'major-browser-ends-support-for-third-party-cookies-what-this-means-for-you',
+   type:'link',link:'https://techcrunch.com',thumb:'https://picsum.photos/seed/tech99/200/150',
+   votes:12400,flair:'Privacy',flairColor:'#673ab7'},
+  {id:'p6',subId:'ask',user:'curious_human',time:Date.now()-1800000,
+   title:'What skill did you learn during the pandemic that you still use every day?',
+   slug:'what-skill-did-you-learn-during-the-pandemic-that-you-still-use-every-day',
+   type:'text',body:'Mine was bread baking. Started as a joke, now I make sourdough every weekend.\n\nBonus: my neighbours love me now.',
+   votes:8920,flair:'Discussion',flairColor:'#e91e63'},
 ];
 const SEED_COMMENTS={
-  p1:[{id:'c1',user:'react_dev',text:'Great write-up! Did you consider Bun instead of Node?',time:Date.now()-14400000,votes:342},{id:'c2',user:'old_guard',text:'Vanilla JS is underrated. Good choice.',time:Date.now()-10800000,votes:198}],
+  p1:[{id:'c1',user:'react_dev',text:'Great write-up! Did you consider Bun instead of Node?',time:Date.now()-14400000,votes:342},
+      {id:'c2',user:'old_guard',text:'Vanilla JS is underrated. Good choice.',time:Date.now()-10800000,votes:198}],
   p3:[{id:'c3',user:'gamer_pro',text:'This is incredible. Which game?? I need to know.',time:Date.now()-2700000,votes:87}],
   p6:[{id:'c4',user:'bakerBot',text:'Sourdough gang! I started during lockdown and now have four starters going.',time:Date.now()-900000,votes:56}],
 };
 
 // ─── STATE ──────────────────────────────────────────────────────
-function loadState(){
-  return{
-    posts:      LS.get('tr_posts')      ||SEED_POSTS,
-    comms:      LS.get('tr_comms')      ||SEED_COMMUNITIES,
-    comments:   LS.get('tr_comments')   ||SEED_COMMENTS,
-    votes:      LS.get('tr_votes')      ||{},
-    cvotes:     LS.get('tr_cvotes')     ||{},
-    joined:     LS.get('tr_joined')     ||{},
-    user:       LS.get('tr_user')       ||null,
-    accounts:   LS.get('tr_accounts')   ||[],
-  };
-}
+let S={
+  posts:    LS.get('tr_posts')    || SEED_POSTS,
+  comms:    LS.get('tr_comms')    || SEED_COMMS,
+  comments: LS.get('tr_comments') || SEED_COMMENTS,
+  votes:    LS.get('tr_votes')    || {},
+  cvotes:   LS.get('tr_cvotes')   || {},
+  joined:   LS.get('tr_joined')   || {},
+  user:     LS.get('tr_user')     || null,
+  accounts: LS.get('tr_accounts') || [],
+};
 function save(){
   LS.set('tr_posts',S.posts);LS.set('tr_comms',S.comms);LS.set('tr_comments',S.comments);
   LS.set('tr_votes',S.votes);LS.set('tr_cvotes',S.cvotes);LS.set('tr_joined',S.joined);
   LS.set('tr_user',S.user);LS.set('tr_accounts',S.accounts);
 }
-let S=loadState();
+
 let currentSort='hot';
-let currentPostId=null;
 let activeTab='tabText';
 
 // ─── UTILS ──────────────────────────────────────────────────────
 function fmt(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'k';return n}
 function ago(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
-function getComm(id){return S.comms.find(c=>c.id===id)||{name:'unknown',color:'#888',id,desc:''}}
-function uid(){return Math.random().toString(36).slice(2,10)}
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function getComm(id){return S.comms.find(c=>c.id===id)||{name:'unknown',color:'#888',id,desc:'',slug:'unknown',members:0}}
+function getCommBySlug(slug){return S.comms.find(c=>c.slug===slug)}
+function getPostBySlug(commId,postSlug){return S.posts.find(p=>p.subId===commId&&p.slug===postSlug)}
 
-// ─── MODALS ──────────────────────────────────────────────────────
-function openO(id){document.getElementById(id).classList.add('open')}
-function closeO(id){document.getElementById(id).classList.remove('open')}
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+// Convert title to SEO-friendly slug
+function slugify(text){
+  return text.toString().toLowerCase()
+    .replace(/\s+/g,'-')
+    .replace(/[^\w\-]+/g,'')
+    .replace(/\-\-+/g,'-')
+    .replace(/^-+/,'')
+    .replace(/-+$/,'')
+    .slice(0,80);
+}
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ─── SEO META ───────────────────────────────────────────────────
+function setMeta(title, desc, url){
+  document.getElementById('pageTitle').textContent=title+' – Threadit';
+  document.getElementById('pageDesc').setAttribute('content',desc);
+  document.getElementById('ogTitle').setAttribute('content',title);
+  document.getElementById('ogDesc').setAttribute('content',desc);
+  document.getElementById('canonicalLink').setAttribute('href',location.origin+url);
+}
+
+// ─── ROUTER ─────────────────────────────────────────────────────
+function navigate(path, pushState=true){
+  document.getElementById('searchInput').value='';
+  if(pushState) history.pushState({path},''  ,path);
+
+  // /
+  if(path==='/'||path===''){
+    showPage('pg-home');
+    renderHome();
+    setBreadcrumb([]);
+    setMeta('The Front Page of the Internet','Threadit – news, communities, and everything in between.','/');
+    return;
+  }
+
+  const parts=path.split('/').filter(Boolean);
+
+  // /r/:community
+  if(parts[0]==='r' && parts.length===1){navigate('/');return}
+  if(parts[0]==='r' && parts.length===2){
+    const comm=getCommBySlug(parts[1]);
+    if(!comm){showPage('pg-notfound');return}
+    showPage('pg-community');
+    renderCommunity(comm);
+    setBreadcrumb([{label:'r/'+comm.name,path:'/r/'+comm.slug}]);
+    setMeta('r/'+comm.name,comm.desc||'Community on Threadit','/r/'+comm.slug);
+    return;
+  }
+
+  // /r/:community/comments/:postSlug
+  if(parts[0]==='r' && parts[1] && parts[2]==='comments' && parts[3]){
+    const comm=getCommBySlug(parts[1]);
+    if(!comm){showPage('pg-notfound');return}
+    const post=getPostBySlug(comm.id, parts[3]);
+    if(!post){showPage('pg-notfound');return}
+    showPage('pg-post');
+    renderPost(comm,post);
+    setBreadcrumb([
+      {label:'r/'+comm.name,path:'/r/'+comm.slug},
+      {label:post.title.slice(0,40)+(post.title.length>40?'…':''),path:postPath(comm,post)}
+    ]);
+    setMeta(post.title,post.body?post.body.slice(0,150):'Post on r/'+comm.name,postPath(comm,post));
+    return;
+  }
+
+  showPage('pg-notfound');
+}
+
+function postPath(comm,post){
+  return '/r/'+comm.slug+'/comments/'+post.slug;
+}
+
+window.addEventListener('popstate',e=>{
+  navigate(location.pathname||'/',false);
+});
+
+// ─── BREADCRUMB ─────────────────────────────────────────────────
+function setBreadcrumb(items){
+  const el=document.getElementById('breadcrumb');
+  if(!items.length){el.innerHTML='';return}
+  el.innerHTML=items.map((item,i)=>
+    `<a onclick="navigate('${item.path}')">${esc(item.label)}</a>${i<items.length-1?'<span>/</span>':''}`
+  ).join('');
+}
+
+// ─── PAGES ───────────────────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ─── SORT ───────────────────────────────────────────────────────
+function sorted(posts){
+  const p=posts.map(x=>({...x,_v:x.votes+(S.votes[x.id]||0)}));
+  if(currentSort==='new')   return p.sort((a,b)=>b.time-a.time);
+  if(currentSort==='top')   return p.sort((a,b)=>b._v-a._v);
+  if(currentSort==='rising')return p.sort((a,b)=>(S.comments[b.id]||[]).length-(S.comments[a.id]||[]).length);
+  return p.sort((a,b)=>b._v*0.7+(S.comments[b.id]||[]).length*50-(a._v*0.7+(S.comments[a.id]||[]).length*50));
+}
+function setSort(btn,sort){
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentSort=sort;
+  // re-render current feed
+  const path=location.pathname;
+  const parts=path.split('/').filter(Boolean);
+  if(parts[0]==='r'&&parts.length===2){
+    const comm=getCommBySlug(parts[1]);
+    if(comm)renderFeed('pg-community-feed',S.posts.filter(p=>p.subId===comm.id));
+  } else {
+    renderFeed('pg-home-feed',S.posts);
+  }
+}
+
+// ─── HOME ───────────────────────────────────────────────────────
+function renderHome(){
+  document.getElementById('pg-home').innerHTML=`
+    <div class="layout">
+      <main class="feed">
+        <div class="sort-bar">
+          <button class="sort-btn ${currentSort==='hot'?'active':''}" onclick="setSort(this,'hot')">🔥 Hot</button>
+          <button class="sort-btn ${currentSort==='new'?'active':''}" onclick="setSort(this,'new')">✨ New</button>
+          <button class="sort-btn ${currentSort==='top'?'active':''}" onclick="setSort(this,'top')">📈 Top</button>
+          <button class="sort-btn ${currentSort==='rising'?'active':''}" onclick="setSort(this,'rising')">🚀 Rising</button>
+        </div>
+        <div id="pg-home-feed"></div>
+      </main>
+      <aside class="sidebar">${homeSidebarHTML()}</aside>
+    </div>`;
+  renderFeed('pg-home-feed',S.posts);
+}
+
+// ─── COMMUNITY PAGE ──────────────────────────────────────────────
+function renderCommunity(comm){
+  const isJoined=S.joined[comm.id];
+  document.getElementById('pg-community').innerHTML=`
+    <div class="comm-banner">
+      <div class="comm-banner-bg" style="background:linear-gradient(135deg,${comm.color},${comm.color}99)"></div>
+      <div class="comm-banner-info">
+        <div class="comm-avatar-large" style="background:${comm.color}">${comm.name[0].toUpperCase()}</div>
+        <div class="comm-banner-text">
+          <h1>r/${comm.name}</h1>
+          <p>${fmt(comm.members)} members · ${esc(comm.desc)}</p>
+        </div>
+        <div class="comm-banner-actions">
+          <button class="btn ${isJoined?'btn-out':'btn-fill'}" onclick="toggleJoin('${comm.id}')" id="commJoinBtn">${isJoined?'✓ Joined':'Join'}</button>
+          <button class="btn btn-fill" onclick="needAuth(()=>{fillCommSelect('${comm.id}');openO('createPostModal')})">+ Create Post</button>
+        </div>
+      </div>
+    </div>
+    <div class="layout" style="padding-top:10px">
+      <main class="feed">
+        <div class="sort-bar">
+          <button class="sort-btn ${currentSort==='hot'?'active':''}" onclick="setSort(this,'hot')">🔥 Hot</button>
+          <button class="sort-btn ${currentSort==='new'?'active':''}" onclick="setSort(this,'new')">✨ New</button>
+          <button class="sort-btn ${currentSort==='top'?'active':''}" onclick="setSort(this,'top')">📈 Top</button>
+          <button class="sort-btn ${currentSort==='rising'?'active':''}" onclick="setSort(this,'rising')">🚀 Rising</button>
+        </div>
+        <div id="pg-community-feed"></div>
+      </main>
+      <aside class="sidebar">${commSidebarHTML(comm)}</aside>
+    </div>`;
+  renderFeed('pg-community-feed', S.posts.filter(p=>p.subId===comm.id));
+}
+
+// ─── FEED ────────────────────────────────────────────────────────
+function renderFeed(containerId, posts){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const s=sorted(posts);
+  if(!s.length){
+    el.innerHTML='<div class="empty"><h3>No posts yet</h3><p>Be the first to post something!</p></div>';
+    return;
+  }
+  el.innerHTML=s.map(p=>cardHTML(p)).join('');
+}
+
+function cardHTML(p){
+  const comm=getComm(p.subId);
+  const vd=S.votes[p.id]||0;
+  const cnt=p.votes+vd;
+  const comments=(S.comments[p.id]||[]).length;
+  const path=postPath(comm,p);
+  let media='';
+  if(p.type==='image'&&p.image)media=`<img class="post-img" src="${esc(p.image)}" alt="${esc(p.title)}" onerror="this.style.display='none'">`;
+  else if(p.body)media=`<p class="post-preview">${esc(p.body)}</p>`;
+  const thumb=(p.type==='link'&&p.thumb)?`<img class="post-thumb" src="${esc(p.thumb)}" alt="" onerror="this.style.display='none'">`:'';
+  const flair=p.flair?`<span class="flair" style="background:${p.flairColor}22;color:${p.flairColor}">${esc(p.flair)}</span>`:'';
+
+  return`<article class="post-card">
+    <div class="vote-col">
+      <button class="vote-btn${vd===1?' uv-on':''}" onclick="castVote(event,'${p.id}')">
+        <svg viewBox="0 0 24 24"><path d="M12 4L20 16H4z"/></svg>
+      </button>
+      <span class="vote-count${vd===1?' up':vd===-1?' dn':''}">${fmt(cnt)}</span>
+      <button class="vote-btn dv${vd===-1?' dv-on':''}" onclick="castVoteDown(event,'${p.id}')">
+        <svg viewBox="0 0 24 24"><path d="M12 20L4 8H20z"/></svg>
+      </button>
+    </div>
+    <div class="post-card-link" onclick="navigate('${path}')">
+      <div class="post-body">
+        <div class="post-meta">
+          <span class="sub-link" onclick="event.stopPropagation();navigate('/r/${comm.slug}')">r/${comm.name}</span>
+          · u/${esc(p.user)} · ${ago(p.time)}
+        </div>
+        <div class="post-title">${esc(p.title)}</div>
+        ${flair}
+        <div class="url-badge">${location.origin}${path}</div>
+        ${media}
+        <div class="post-actions" onclick="event.stopPropagation()">
+          <button class="act-btn" onclick="navigate('${path}')">💬 ${comments} Comment${comments!==1?'s':''}</button>
+          <button class="act-btn" onclick="sharePost('${path}')">🔗 Share</button>
+          <button class="act-btn" onclick="toast('Saved!')">🔖 Save</button>
+        </div>
+      </div>
+      ${thumb}
+    </div>
+  </article>`;
+}
+
+// ─── POST DETAIL ─────────────────────────────────────────────────
+function renderPost(comm, p){
+  const vd=S.votes[p.id]||0;
+  const cnt=p.votes+vd;
+  const isOwner=S.user&&S.user.username===p.user;
+  let media='';
+  if(p.type==='image'&&p.image)media=`<img class="detail-img" src="${esc(p.image)}" alt="${esc(p.title)}" onerror="this.style.display='none'">`;
+  if(p.type==='link'&&p.link)media+=`<div style="margin-bottom:12px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-size:13px">🔗 <a href="${esc(p.link)}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(p.link)}</a></div>`;
+  const flair=p.flair?`<span class="flair" style="background:${p.flairColor}22;color:${p.flairColor}">${esc(p.flair)}</span><br>`:'';
+
+  document.getElementById('pg-post').innerHTML=`
+    <div class="detail-layout">
+      <main class="detail-main">
+        <button class="back-btn" onclick="navigate('/r/${comm.slug}')">← r/${comm.name}</button>
+        <div class="detail-card">
+          <div class="post-meta">
+            <span class="sub-link" onclick="navigate('/r/${comm.slug}')">r/${comm.name}</span>
+            · u/${esc(p.user)} · ${ago(p.time)}
+          </div>
+          <div class="detail-title">${esc(p.title)}</div>
+          ${flair}
+          <div class="url-badge" style="margin-bottom:12px">${location.origin}${postPath(comm,p)}</div>
+          ${media}
+          ${p.body?`<div class="detail-body">${esc(p.body)}</div>`:''}
+          <div class="detail-actions">
+            <button class="vote-btn${vd===1?' uv-on':''}" onclick="castVote(event,'${p.id}',true)" style="width:auto;padding:6px 8px;gap:4px;display:inline-flex;align-items:center;font-size:13px;font-weight:700;font-family:inherit;color:var(--muted)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${vd===1?'var(--upvote)':'var(--muted)'}"><path d="M12 4L20 16H4z"/></svg>
+              <span style="font-weight:700;color:${vd===1?'var(--upvote)':vd===-1?'var(--downvote)':'var(--text)'}">${fmt(cnt)}</span>
+            </button>
+            <button class="vote-btn dv${vd===-1?' dv-on':''}" onclick="castVoteDown(event,'${p.id}',true)" style="width:auto;padding:6px 4px;display:inline-flex;align-items:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${vd===-1?'var(--downvote)':'var(--muted)'}"><path d="M12 20L4 8H20z"/></svg>
+            </button>
+            <button class="act-btn" onclick="sharePost('${postPath(comm,p)}')">🔗 Share</button>
+            <button class="act-btn" onclick="toast('Saved!')">🔖 Save</button>
+            ${isOwner?`<button class="act-btn" style="color:#e00" onclick="deletePost('${p.id}','${comm.slug}')">🗑 Delete</button>`:''}
+          </div>
+        </div>
+        <div class="comments-card">
+          <h3 style="margin-bottom:14px;font-size:16px" id="commentsTitle">Comments</h3>
+          <div class="comment-box" style="margin-bottom:16px">
+            <textarea id="commentInput" placeholder="${S.user?'What are your thoughts?':'Log in to leave a comment'}"></textarea><br>
+            <button class="comment-submit" onclick="submitComment('${p.id}','${comm.slug}','${p.slug}')">Comment</button>
+          </div>
+          <div id="commentsList"></div>
+        </div>
+      </main>
+      <aside class="sidebar detail-sidebar">${commSidebarHTML(comm)}</aside>
+    </div>`;
+  renderComments(p.id);
+}
+
+// ─── COMMENTS ────────────────────────────────────────────────────
+function renderComments(postId){
+  const comments=(S.comments[postId]||[]).slice()
+    .sort((a,b)=>b.votes+(S.cvotes[b.id]||0)-(a.votes+(S.cvotes[a.id]||0)));
+  const el=document.getElementById('commentsList');
+  const title=document.getElementById('commentsTitle');
+  if(title)title.textContent=`${comments.length} Comment${comments.length!==1?'s':''}`;
+  if(!el)return;
+  if(!comments.length){
+    el.innerHTML='<p style="color:var(--muted);font-size:14px;padding:16px 0">No comments yet. Be the first!</p>';
+    return;
+  }
+  el.innerHTML=comments.map(c=>{
+    const cv=S.cvotes[c.id]||0;
+    const ct=c.votes+cv;
+    const isOwner=S.user&&S.user.username===c.user;
+    return`<div class="comment">
+      <div class="comment-av">${c.user.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div class="comment-user">u/${esc(c.user)} <span>· ${ago(c.time)}</span></div>
+        <div class="comment-text">${esc(c.text)}</div>
+        <div class="comment-acts">
+          <button class="c-act${cv===1?' uv-on':''}" onclick="castCVote('${c.id}','${postId}',1)" style="${cv===1?'color:var(--upvote)':''}">▲ ${ct}</button>
+          <button class="c-act${cv===-1?' dv-on':''}" onclick="castCVote('${c.id}','${postId}',-1)" style="${cv===-1?'color:var(--downvote)':''}">▼</button>
+          ${isOwner?`<button class="c-act" style="color:#e00" onclick="deleteComment('${c.id}','${postId}')">Delete</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function submitComment(postId, commSlug, postSlug){
+  if(!S.user){toast('Log in to comment');openO('loginModal');return}
+  const txt=document.getElementById('commentInput').value.trim();
+  if(!txt){toast('Write something first');return}
+  if(!S.comments[postId])S.comments[postId]=[];
+  S.comments[postId].push({id:uid(),user:S.user.username,text:txt,time:Date.now(),votes:1});
+  document.getElementById('commentInput').value='';
+  save();renderComments(postId);toast('Comment posted!');
+}
+function deleteComment(cid,postId){
+  if(!confirm('Delete this comment?'))return;
+  S.comments[postId]=(S.comments[postId]||[]).filter(c=>c.id!==cid);
+  save();renderComments(postId);toast('Deleted');
+}
+function deletePost(postId, commSlug){
+  if(!confirm('Delete this post?'))return;
+  S.posts=S.posts.filter(p=>p.id!==postId);
+  save();navigate('/r/'+commSlug);toast('Post deleted');
+}
+
+// ─── VOTING ──────────────────────────────────────────────────────
+function castVote(e,postId,isDetail=false){
+  e.stopPropagation();
+  S.votes[postId]=(S.votes[postId]||0)===1?0:1;
+  save();
+  if(isDetail){
+    const path=location.pathname;
+    const parts=path.split('/').filter(Boolean);
+    const comm=getCommBySlug(parts[1]);
+    const post=getPostBySlug(comm.id,parts[3]);
+    if(comm&&post)renderPost(comm,post);
+  } else refreshCurrentFeed();
+}
+function castVoteDown(e,postId,isDetail=false){
+  e.stopPropagation();
+  S.votes[postId]=(S.votes[postId]||0)===-1?0:-1;
+  save();
+  if(isDetail){
+    const path=location.pathname;
+    const parts=path.split('/').filter(Boolean);
+    const comm=getCommBySlug(parts[1]);
+    const post=getPostBySlug(comm.id,parts[3]);
+    if(comm&&post)renderPost(comm,post);
+  } else refreshCurrentFeed();
+}
+function castCVote(cid,postId,dir){
+  S.cvotes[cid]=(S.cvotes[cid]||0)===dir?0:dir;
+  save();renderComments(postId);
+}
+function refreshCurrentFeed(){
+  const parts=location.pathname.split('/').filter(Boolean);
+  if(parts[0]==='r'&&parts.length===2){
+    const comm=getCommBySlug(parts[1]);
+    if(comm)renderFeed('pg-community-feed',S.posts.filter(p=>p.subId===comm.id));
+  } else {
+    renderFeed('pg-home-feed',S.posts);
+  }
+}
+
+// ─── CREATE POST ─────────────────────────────────────────────────
+function switchTab(btn,tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  ['tabText','tabImage','tabLink'].forEach(t=>document.getElementById(t).style.display='none');
+  document.getElementById(tab).style.display='block';activeTab=tab;
+}
+
+function fillCommSelect(defaultId=''){
+  const sel=document.getElementById('pComm');
+  sel.innerHTML=S.comms.map(c=>`<option value="${c.id}"${c.id===defaultId?' selected':''}>r/${c.name}</option>`).join('');
+  updatePostSlugPreview();
+}
+
+function updatePostSlugPreview(){
+  const title=document.getElementById('pTitle').value.trim();
+  const commId=document.getElementById('pComm').value;
+  const comm=S.comms.find(c=>c.id===commId);
+  if(!title||!comm){document.getElementById('postSlugPreview').textContent='URL will appear here';return}
+  const slug=slugify(title);
+  document.getElementById('postSlugPreview').textContent=`${location.origin}/r/${comm.slug}/comments/${slug}`;
+}
+
+function updateCommSlugPreview(){
+  const name=document.getElementById('ccName').value.trim();
+  const slug=slugify(name);
+  document.getElementById('commSlugPreview').textContent=slug?`${location.origin}/r/${slug}`:`${location.origin}/r/community-name`;
+}
+
+function submitPost(){
+  needAuth(()=>{
+    const title=document.getElementById('pTitle').value.trim();
+    if(!title){toast('Title is required');return}
+    const subId=document.getElementById('pComm').value;
+    const comm=S.comms.find(c=>c.id===subId);
+    if(!comm)return;
+    const body=document.getElementById('pText').value.trim();
+    const image=document.getElementById('pImage').value.trim();
+    const link=document.getElementById('pLink').value.trim();
+    const type=activeTab==='tabImage'?'image':activeTab==='tabLink'?'link':'text';
+
+    // Generate unique slug
+    let baseSlug=slugify(title);
+    let slug=baseSlug;
+    let counter=2;
+    while(S.posts.find(p=>p.subId===subId&&p.slug===slug)){slug=baseSlug+'-'+counter;counter++}
+
+    const post={id:uid(),subId,user:S.user.username,time:Date.now(),title,slug,type,body,votes:1,flair:'',flairColor:''};
+    if(type==='image')post.image=image;
+    if(type==='link')post.link=link;
+    S.posts.unshift(post);save();
+
+    closeO('createPostModal');
+    ['pTitle','pText','pImage','pLink'].forEach(id=>document.getElementById(id).value='');
+
+    // Navigate to the new post URL
+    navigate(postPath(comm,post));
+    toast('Post created!');
+  });
+}
+
+// ─── CREATE COMMUNITY ────────────────────────────────────────────
+function createCommunity(){
+  needAuth(()=>{
+    const name=document.getElementById('ccName').value.trim();
+    const desc=document.getElementById('ccDesc').value.trim();
+    if(!name||name.length<3){toast('Name must be 3+ characters');return}
+    const slug=slugify(name);
+    if(S.comms.find(c=>c.slug===slug)){toast('Community name already taken');return}
+    const colors=['#ff4500','#0079d3','#009688','#673ab7','#e91e63','#ff9800','#4caf50'];
+    const comm={id:uid(),name,slug,desc,color:colors[Math.floor(Math.random()*colors.length)],members:1};
+    S.comms.push(comm);S.joined[comm.id]=true;save();
+    closeO('createCommModal');
+    document.getElementById('ccName').value='';
+    document.getElementById('ccDesc').value='';
+    navigate('/r/'+slug);
+    toast('r/'+name+' created!');
+  });
+}
+
+// ─── JOIN ────────────────────────────────────────────────────────
+function toggleJoin(commId){
+  needAuth(()=>{
+    S.joined[commId]=!S.joined[commId];
+    const c=S.comms.find(x=>x.id===commId);
+    if(c)c.members+=S.joined[commId]?1:-1;
+    save();
+    // update join button if on community page
+    const btn=document.getElementById('commJoinBtn');
+    if(btn){btn.textContent=S.joined[commId]?'✓ Joined':'Join';btn.className='btn '+(S.joined[commId]?'btn-out':'btn-fill')}
+  });
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────
+function doSearch(val){
+  // Only search on home page
+  if(location.pathname!=='/'&&location.pathname!==''){navigate('/');return}
+  if(!val.trim()){renderFeed('pg-home-feed',S.posts);return}
+  const q=val.toLowerCase();
+  renderFeed('pg-home-feed',S.posts.filter(p=>
+    p.title.toLowerCase().includes(q)||
+    (p.body||'').toLowerCase().includes(q)||
+    getComm(p.subId).name.toLowerCase().includes(q)||
+    p.user.toLowerCase().includes(q)
+  ));
+}
+
+// ─── SHARE ───────────────────────────────────────────────────────
+function sharePost(path){
+  const url=location.origin+path;
+  navigator.clipboard?.writeText(url).catch(()=>{});
+  toast('Link copied: '+url);
+}
 
 // ─── AUTH ────────────────────────────────────────────────────────
 function doLogin(){
@@ -311,7 +831,8 @@ function doSignup(){
   if(!u||!p){toast('Fill in all fields');return}
   if(u.length<3){toast('Username must be 3+ characters');return}
   if(S.accounts.find(a=>a.u===u)){toast('Username taken');return}
-  S.accounts.push({u,p});S.user={username:u};save();closeO('signupModal');updateNav();toast('Welcome to Threadit, u/'+u+'!');
+  S.accounts.push({u,p});S.user={username:u};save();
+  closeO('signupModal');updateNav();toast('Welcome to Threadit, u/'+u+'!');
 }
 function doLogout(){S.user=null;save();updateNav();toast('Logged out')}
 function updateNav(){
@@ -323,222 +844,21 @@ function updateNav(){
 }
 function needAuth(fn){if(!S.user){toast('Log in first');openO('loginModal');return}fn()}
 
-// ─── SORT ────────────────────────────────────────────────────────
-function sorted(posts){
-  const p=posts.map(x=>({...x,_v:x.votes+(S.votes[x.id]||0)}));
-  if(currentSort==='new')  return p.sort((a,b)=>b.time-a.time);
-  if(currentSort==='top')  return p.sort((a,b)=>b._v-a._v);
-  if(currentSort==='rising')return p.sort((a,b)=>(S.comments[b.id]||[]).length-(S.comments[a.id]||[]).length);
-  return p.sort((a,b)=>b._v*0.7+(S.comments[b.id]||[]).length*50-(a._v*0.7+(S.comments[a.id]||[]).length*50));
-}
-function setSort(btn,sort){
-  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');currentSort=sort;renderFeed(S.posts);
-}
+// ─── MODALS ──────────────────────────────────────────────────────
+function openO(id){document.getElementById(id).classList.add('open')}
+function closeO(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
 
-// ─── FEED ────────────────────────────────────────────────────────
-function renderFeed(posts){
-  const el=document.getElementById('postFeed');
-  const s=sorted(posts);
-  if(!s.length){el.innerHTML='<div class="empty"><h3>No posts found</h3><p>Be the first to post something!</p></div>';return}
-  el.innerHTML=s.map(p=>cardHTML(p)).join('');
-}
-function cardHTML(p){
-  const comm=getComm(p.subId);
-  const vd=S.votes[p.id]||0;
-  const cnt=p.votes+vd;
-  const comments=(S.comments[p.id]||[]).length;
-  let media='';
-  if(p.type==='image'&&p.image)media=`<img class="post-img" src="${esc(p.image)}" alt="" onerror="this.style.display='none'">`;
-  else if(p.body)media=`<p class="post-preview">${esc(p.body)}</p>`;
-  const thumb=(p.type==='link'&&p.thumb)?`<img class="post-thumb" src="${esc(p.thumb)}" alt="" onerror="this.style.display='none'">`:'';
-  const flair=p.flair?`<span class="flair" style="background:${p.flairColor}22;color:${p.flairColor}">${esc(p.flair)}</span>`:'';
-  return`<div class="post-card" onclick="openPost('${p.id}')">
-    <div class="vote-col" onclick="event.stopPropagation()">
-      <button class="vote-btn${vd===1?' uv-on':''}" onclick="castVote('${p.id}',1)"><svg viewBox="0 0 24 24"><path d="M12 4L20 16H4z"/></svg></button>
-      <span class="vote-count${vd===1?' up':vd===-1?' dn':''}">${fmt(cnt)}</span>
-      <button class="vote-btn dv${vd===-1?' dv-on':''}" onclick="castVote('${p.id}',-1)"><svg viewBox="0 0 24 24"><path d="M12 20L4 8H20z"/></svg></button>
-    </div>
-    <div class="post-body">
-      <div class="post-meta"><span class="sub-name" style="color:${comm.color}">r/${comm.name}</span> · u/${esc(p.user)} · ${ago(p.time)}</div>
-      <div class="post-title">${esc(p.title)}</div>
-      ${flair}${media}
-      <div class="post-actions" onclick="event.stopPropagation()">
-        <button class="act-btn" onclick="openPost('${p.id}')">💬 ${comments} Comment${comments!==1?'s':''}</button>
-        <button class="act-btn" onclick="sharePost('${p.id}')">🔗 Share</button>
-        <button class="act-btn" onclick="toast('Saved!')">🔖 Save</button>
-      </div>
-    </div>
-    ${thumb}
-  </div>`;
-}
-
-// ─── VOTING ──────────────────────────────────────────────────────
-function castVote(postId,dir){
-  S.votes[postId]=(S.votes[postId]||0)===dir?0:dir;
-  save();renderFeed(S.posts);
-}
-function castCVote(cid,postId,dir){
-  S.cvotes[cid]=(S.cvotes[cid]||0)===dir?0:dir;
-  save();renderComments(postId);
-}
-
-// ─── POST DETAIL ─────────────────────────────────────────────────
-function openPost(postId){
-  currentPostId=postId;
-  const p=S.posts.find(x=>x.id===postId);
-  if(!p)return;
-  const comm=getComm(p.subId);
-  const vd=S.votes[p.id]||0;
-  const cnt=p.votes+vd;
-  let media='';
-  if(p.type==='image'&&p.image)media=`<img class="detail-img" src="${esc(p.image)}" alt="" onerror="this.style.display='none'">`;
-  if(p.type==='link'&&p.link)media+=`<div style="margin-bottom:12px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-size:13px">🔗 <a href="${esc(p.link)}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(p.link)}</a></div>`;
-  const flair=p.flair?`<span class="flair" style="background:${p.flairColor}22;color:${p.flairColor}">${esc(p.flair)}</span><br>`:'';
-  const isOwner=S.user&&S.user.username===p.user;
-  document.getElementById('detailContent').innerHTML=`
-    <div class="detail-card">
-      <div class="post-meta"><span class="sub-name" style="color:${comm.color}">r/${comm.name}</span> · u/${esc(p.user)} · ${ago(p.time)}</div>
-      <div class="detail-title">${esc(p.title)}</div>
-      ${flair}${media}
-      ${p.body?`<div class="detail-body">${esc(p.body)}</div>`:''}
-      <div class="detail-actions">
-        <button class="vote-btn${vd===1?' uv-on':''}" onclick="castVote('${p.id}',1)" style="width:auto;padding:6px 8px;gap:4px;display:flex;align-items:center;font-size:13px;font-weight:700;font-family:inherit;color:var(--muted)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="${vd===1?'var(--upvote)':'var(--muted)'}"><path d="M12 4L20 16H4z"/></svg>
-          <span style="font-weight:700;color:${vd===1?'var(--upvote)':vd===-1?'var(--downvote)':'var(--text)'}">${fmt(cnt)}</span>
-        </button>
-        <button class="vote-btn dv${vd===-1?' dv-on':''}" onclick="castVote('${p.id}',-1)" style="width:auto;padding:6px 4px">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="${vd===-1?'var(--downvote)':'var(--muted)'}"><path d="M12 20L4 8H20z"/></svg>
-        </button>
-        <button class="act-btn" onclick="sharePost('${p.id}')">🔗 Share</button>
-        <button class="act-btn" onclick="toast('Saved!')">🔖 Save</button>
-        ${isOwner?`<button class="act-btn" style="color:#e00" onclick="deletePost('${p.id}')">🗑 Delete</button>`:''}
-      </div>
-    </div>`;
-  renderComments(postId);
-  document.getElementById('detailSidebar').innerHTML=detailSidebarHTML(comm);
-  showPage('detailPage');
-  window.scrollTo(0,0);
-}
-
-function renderComments(postId){
-  const comments=(S.comments[postId]||[]).slice().sort((a,b)=>b.votes+(S.cvotes[b.id]||0)-(a.votes+(S.cvotes[a.id]||0)));
-  const el=document.getElementById('commentsList');
-  if(!comments.length){el.innerHTML='<p style="color:var(--muted);font-size:14px;padding:16px 0">No comments yet. Be the first!</p>';return}
-  el.innerHTML=comments.map(c=>{
-    const cv=S.cvotes[c.id]||0;const ct=c.votes+cv;
-    const isOwner=S.user&&S.user.username===c.user;
-    return`<div class="comment">
-      <div class="comment-av">${c.user.slice(0,2).toUpperCase()}</div>
-      <div>
-        <div class="comment-user">u/${esc(c.user)} <span>· ${ago(c.time)}</span></div>
-        <div class="comment-text">${esc(c.text)}</div>
-        <div class="comment-acts">
-          <button class="c-act" onclick="castCVote('${c.id}','${postId}',1)" style="${cv===1?'color:var(--upvote)':''}">▲ ${ct}</button>
-          <button class="c-act" onclick="castCVote('${c.id}','${postId}',-1)" style="${cv===-1?'color:var(--downvote)':''}">▼</button>
-          ${isOwner?`<button class="c-act" style="color:#e00" onclick="deleteComment('${c.id}','${postId}')">Delete</button>`:''}
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function submitComment(){
-  if(!S.user){toast('Log in to comment');openO('loginModal');return}
-  const txt=document.getElementById('commentInput').value.trim();
-  if(!txt){toast('Write something first');return}
-  if(!S.comments[currentPostId])S.comments[currentPostId]=[];
-  S.comments[currentPostId].push({id:uid(),user:S.user.username,text:txt,time:Date.now(),votes:1});
-  document.getElementById('commentInput').value='';
-  save();renderComments(currentPostId);toast('Comment posted!');
-}
-function deleteComment(cid,postId){
-  if(!confirm('Delete this comment?'))return;
-  S.comments[postId]=(S.comments[postId]||[]).filter(c=>c.id!==cid);
-  save();renderComments(postId);toast('Deleted');
-}
-function deletePost(postId){
-  if(!confirm('Delete this post?'))return;
-  S.posts=S.posts.filter(p=>p.id!==postId);save();showHome();toast('Post deleted');
-}
-
-// ─── CREATE POST ─────────────────────────────────────────────────
-function switchTab(btn,tab){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
-  ['tabText','tabImage','tabLink'].forEach(t=>document.getElementById(t).style.display='none');
-  document.getElementById(tab).style.display='block';activeTab=tab;
-}
-function fillCommSelect(){
-  document.getElementById('pComm').innerHTML=S.comms.map(c=>`<option value="${c.id}">r/${c.name}</option>`).join('');
-}
-function submitPost(){
-  needAuth(()=>{
-    const title=document.getElementById('pTitle').value.trim();
-    if(!title){toast('Title is required');return}
-    const subId=document.getElementById('pComm').value;
-    const body=document.getElementById('pText').value.trim();
-    const image=document.getElementById('pImage').value.trim();
-    const link=document.getElementById('pLink').value.trim();
-    const type=activeTab==='tabImage'?'image':activeTab==='tabLink'?'link':'text';
-    const post={id:uid(),subId,user:S.user.username,time:Date.now(),title,type,body,votes:1,flair:'',flairColor:''};
-    if(type==='image')post.image=image;
-    if(type==='link')post.link=link;
-    S.posts.unshift(post);save();
-    closeO('createPostModal');
-    ['pTitle','pText','pImage','pLink'].forEach(id=>document.getElementById(id).value='');
-    renderFeed(S.posts);toast('Post created!');
-  });
-}
-
-// ─── CREATE COMMUNITY ────────────────────────────────────────────
-function createCommunity(){
-  needAuth(()=>{
-    const name=document.getElementById('ccName').value.trim().replace(/\s+/g,'_');
-    const desc=document.getElementById('ccDesc').value.trim();
-    if(!name||name.length<3){toast('Name must be 3+ chars, no spaces');return}
-    if(S.comms.find(c=>c.name.toLowerCase()===name.toLowerCase())){toast('Community already exists');return}
-    const colors=['#ff4500','#0079d3','#009688','#673ab7','#e91e63','#ff9800','#4caf50'];
-    const comm={id:uid(),name,desc,color:colors[Math.floor(Math.random()*colors.length)],members:1};
-    S.comms.push(comm);S.joined[comm.id]=true;save();
-    closeO('createCommModal');fillCommSelect();renderSidebar();
-    toast('r/'+name+' created!');
-  });
-}
-
-// ─── JOIN ────────────────────────────────────────────────────────
-function toggleJoin(cid){
-  needAuth(()=>{
-    S.joined[cid]=!S.joined[cid];
-    const c=S.comms.find(x=>x.id===cid);
-    if(c)c.members+=S.joined[cid]?1:-1;
-    save();renderSidebar();
-    if(currentPostId)document.getElementById('detailSidebar').innerHTML=detailSidebarHTML(getComm(cid));
-  });
-}
-
-// ─── SEARCH ──────────────────────────────────────────────────────
-function doSearch(val){
-  if(!val.trim()){renderFeed(S.posts);return}
-  const q=val.toLowerCase();
-  renderFeed(S.posts.filter(p=>p.title.toLowerCase().includes(q)||(p.body||'').toLowerCase().includes(q)||getComm(p.subId).name.toLowerCase().includes(q)||p.user.toLowerCase().includes(q)));
-}
-
-// ─── SHARE ───────────────────────────────────────────────────────
-function sharePost(postId){navigator.clipboard?.writeText(location.href.split('#')[0]+'#'+postId).catch(()=>{});toast('Link copied!')}
-
-// ─── SIDEBAR ─────────────────────────────────────────────────────
-function commRowsHTML(){
-  return S.comms.slice(0,8).map((c,i)=>`
-    <div class="comm-row">
+// ─── SIDEBARS ────────────────────────────────────────────────────
+function homeSidebarHTML(){
+  const commRows=S.comms.slice(0,8).map((c,i)=>`
+    <div class="comm-row" onclick="navigate('/r/${c.slug}')">
       <span class="comm-rank">${i+1}</span>
       <div class="comm-av" style="background:${c.color}22;color:${c.color}">${c.name[0].toUpperCase()}</div>
       <div style="flex:1"><div class="comm-name">r/${c.name}</div><div class="comm-mem">${fmt(c.members)} members</div></div>
-      <button class="join-btn${S.joined[c.id]?' j':''}" onclick="toggleJoin('${c.id}')">${S.joined[c.id]?'Joined':'Join'}</button>
+      <button class="join-btn${S.joined[c.id]?' j':''}" onclick="event.stopPropagation();toggleJoin('${c.id}')">${S.joined[c.id]?'Joined':'Join'}</button>
     </div>`).join('');
-}
-function footerHTML(){return`<div class="widget"><div class="footer-links"><a href="#">Help</a> · <a href="#">About</a> · <a href="#">Careers</a> · <a href="#">Press</a> · <a href="#">Rules</a> · <a href="#">Privacy</a><p style="margin-top:8px;font-size:11px">Threadit Inc © 2025</p></div></div>`}
-function renderSidebar(){
-  document.getElementById('homeSidebar').innerHTML=`
+  return`
     <div class="widget">
       <div class="widget-head orange">🏠 Home</div>
       <div class="widget-body">
@@ -547,35 +867,40 @@ function renderSidebar(){
         <button class="w-btn w-btn-out" onclick="needAuth(()=>openO('createCommModal'))">Create Community</button>
       </div>
     </div>
-    <div class="widget"><div class="widget-head">🏆 Top Communities</div><div class="widget-body">${commRowsHTML()}</div></div>
+    <div class="widget"><div class="widget-head">🏆 Top Communities</div><div class="widget-body">${commRows}</div></div>
     ${footerHTML()}`;
 }
-function detailSidebarHTML(comm){
-  return`<div class="widget">
-    <div class="widget-head" style="background:${comm.color};color:#fff">r/${comm.name}</div>
-    <div class="widget-body">
-      <p>${esc(comm.desc||'Welcome to this community!')}</p>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">${fmt(comm.members)} members</p>
-      <button class="w-btn${S.joined[comm.id]?' w-btn-out':''}" onclick="toggleJoin('${comm.id}')">${S.joined[comm.id]?'✓ Joined':'Join'}</button>
+
+function commSidebarHTML(comm){
+  const isJoined=S.joined[comm.id];
+  const commRows=S.comms.slice(0,5).map((c,i)=>`
+    <div class="comm-row" onclick="navigate('/r/${c.slug}')">
+      <span class="comm-rank">${i+1}</span>
+      <div class="comm-av" style="background:${c.color}22;color:${c.color}">${c.name[0].toUpperCase()}</div>
+      <div style="flex:1"><div class="comm-name">r/${c.name}</div><div class="comm-mem">${fmt(c.members)} members</div></div>
+    </div>`).join('');
+  return`
+    <div class="widget">
+      <div class="widget-head" style="background:${comm.color};color:#fff">About r/${comm.name}</div>
+      <div class="widget-body">
+        <p>${esc(comm.desc||'Welcome to this community!')}</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">👤 ${fmt(comm.members)} members</p>
+        <button class="w-btn${isJoined?' w-btn-out':''}" style="${isJoined?'':'background:var(--blue)'}" onclick="toggleJoin('${comm.id}')">${isJoined?'✓ Joined':'Join'}</button>
+        <button class="w-btn" onclick="needAuth(()=>{fillCommSelect('${comm.id}');openO('createPostModal')})">+ Create Post</button>
+      </div>
     </div>
-  </div>
-  <div class="widget"><div class="widget-head">🏆 Top Communities</div><div class="widget-body">${commRowsHTML()}</div></div>
-  ${footerHTML()}`;
+    <div class="widget"><div class="widget-head">Other Communities</div><div class="widget-body">${commRows}</div></div>
+    ${footerHTML()}`;
 }
 
-// ─── PAGES ───────────────────────────────────────────────────────
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
-function showHome(){
-  currentPostId=null;
-  document.getElementById('searchInput').value='';
-  renderFeed(S.posts);showPage('homePage');window.scrollTo(0,0);
-}
+function footerHTML(){return`<div class="widget"><div class="footer-links"><a href="#">Help</a> · <a href="#">About</a> · <a href="#">Careers</a> · <a href="#">Rules</a> · <a href="#">Privacy</a><p style="margin-top:8px;font-size:11px">Threadit Inc © 2025</p></div></div>`}
 
-// ─── ESCAPE ──────────────────────────────────────────────────────
-function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+// ─── CLOUDFLARE _redirects for SPA routing ──────────────────────
+// Note: requires a _redirects file in your repo root (see README)
 
 // ─── INIT ────────────────────────────────────────────────────────
-updateNav();fillCommSelect();renderFeed(S.posts);renderSidebar();
+updateNav();
+navigate(location.pathname||'/', false);
 </script>
 </body>
 </html>
